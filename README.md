@@ -5,10 +5,7 @@ into a window with a pixel cat. You send messages and drawings to it from your p
 
 ![The display with the pixel cat](media/sillcat.gif)
 
-The device is a 3D model, but the picture on its screen comes from the real drawing code of the firmware
-([sharper video](media/sillcat.mp4)).
-
-![Four colours of the case](media/colours.png)
+The device is a 3D model, but the picture on its screen comes from the real drawing code of the firmware.
 
 ## What it does
 
