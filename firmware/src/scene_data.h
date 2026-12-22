@@ -21,16 +21,22 @@ struct SceneDemo {
   uint16_t minute;   // of the day
   bool troll;
 };
+struct SceneThing {
+  SceneSprite sprite;
+  uint8_t x, y, cell;
+};
+extern const SceneThing SCENE_THINGS[];          // in PROGMEM, one more stays in the window every month
+extern const uint8_t SCENE_THING_COUNT;
 extern const SceneDemo SCENE_DEMO[];             // in PROGMEM, the demo mode goes through all of them
 extern const uint16_t SCENE_LEAVES[5];
 extern const uint16_t SCENE_FIREFLY;
 extern const uint16_t SCENE_RAINBOW[6];          // from the outside
-extern const SceneSprite SCENE_CAT_MORE[3];      // licks its paw, stretches, scared
-extern const SceneSprite SCENE_CAT_MORE_COLD[3];
+extern const SceneSprite SCENE_CAT_MORE[5];      // licks its paw, stretches, scared, from behind, sad
+extern const SceneSprite SCENE_CAT_MORE_COLD[5];
 extern const SceneSprite SCENE_BIRD[3];          // two frames of the flight, sitting
 extern const SceneSprite SCENE_TREE[2];          // the lights blink
 extern const SceneSprite SCENE_SNOWMAN[3];       // as it grows
-extern const SceneSprite SCENE_YARN, SCENE_ORNAMENT, SCENE_NOTE, SCENE_METEOR, SCENE_BASKET;
+extern const SceneSprite SCENE_YARN, SCENE_ORNAMENT, SCENE_NOTE, SCENE_METEOR, SCENE_BASKET, SCENE_SNORE;
 extern const uint8_t SCENE_DEMO_COUNT;
 extern const uint32_t SCENE_DEMO_MS;
 extern const ScenePhase SCENE_PHASES[4];         // indexed by Phase

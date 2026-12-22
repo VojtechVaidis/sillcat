@@ -621,7 +621,7 @@ h2 {
     <p class="empty" id="planEmpty">None. Add one on the Message tab with the option At a set time.</p>
     <h2>Try it on the display</h2>
     <button type="button" class="btn btn-primary btn-block" id="demoAll">Demo mode: all scenes</button>
-    <p class="art-note">Goes through all 31 scenes, 5 seconds each, about two and a half minutes. It starts in the window above at once and on the display within 20 seconds.</p>
+    <p class="art-note">Goes through all 34 scenes, 5 seconds each, almost three minutes. It starts in the window above at once and on the display within 20 seconds.</p>
     <div class="chips" id="demos" style="margin-top:14px"></div>
     <p class="art-note">A single demo appears within 20 seconds and disappears after 2 minutes. A message on the display has priority.</p>
     <p class="error" id="calendarError" role="status"></p>
@@ -1469,6 +1469,7 @@ h2 {
     ['christmas', 'Christmas'], ['fireworks', 'New Year\'s Eve'], ['valentine', 'Valentine\'s Day'], ['leaves', 'Autumn'], ['fireflies', 'Fireflies (evening)'],
     ['rainbow', 'Rainbow (daytime)'], ['star', 'Falling star'], ['snowman', 'Snowman'], ['picnic', 'Picnic'], ['bird', 'Bird'], ['yarn', 'Yarn'],
     ['tail', 'Chases its tail'], ['lick', 'Washes itself'], ['stretch', 'Stretches'], ['catch', 'Catches snowflakes'], ['scare', 'Scared by lightning'],
+    ['sad', 'Misses you'], ['joy', 'Is happy'], ['things', 'A year together'],
     ['off', 'Stop the demo']].forEach(function (demo) {
     chip($('demos'), demo[1], function (button) {
       state.demoStart = 0;

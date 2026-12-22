@@ -10,18 +10,21 @@ enum class Weather : uint8_t { Clear, Clouds, Fog, Rain, Snow, Storm };  // orde
 // What the server asks for: a celebration, a season or one of the small shows. Same order as in planner.py.
 enum class Party : uint8_t {
   None, Birthday, Anniversary, Visit, Christmas, Fireworks, Valentine, Leaves, Fireflies, Rainbow,
-  Bird, Yarn, Star, Tail, Lick, Stretch, Catch, Scare, Snowman, Picnic
+  Bird, Yarn, Star, Tail, Lick, Stretch, Catch, Scare, Snowman, Picnic, Joy
 };
+enum class Mood : uint8_t { Calm, Sad, Happy };  // same
 struct SceneState {
   Weather weather;
   bool hasTemp;
   int8_t temp;
   Party party;
   bool trip;
+  Mood mood;
+  uint8_t things;  // how many of them are in the window
   char note[64];
 };
 
-// "weather;temperature;party;trip;note"
+// "weather;temperature;party;trip,mood,things;note"
 inline bool parseScene(const char* text, SceneState& out) {
   SceneState s{};
   const char* part[5] = {text};
@@ -31,13 +34,19 @@ inline bool parseScene(const char* text, SceneState& out) {
     part[i] = sep + 1;
   }
   const int weather = atoi(part[0]), temp = atoi(part[1]), party = atoi(part[2]);
-  if (weather < 0 || weather > 5 || party < 0 || party > static_cast<int>(Party::Picnic) || temp < -99 || temp > 99) return false;
+  if (weather < 0 || weather > 5 || party < 0 || party > static_cast<int>(Party::Joy) || temp < -99 || temp > 99) return false;
   if (strlen(part[4]) >= sizeof(s.note)) return false;
   s.weather = static_cast<Weather>(weather);
   s.hasTemp = *part[1] != ';';
   s.temp = static_cast<int8_t>(temp);
   s.party = static_cast<Party>(party);
-  s.trip = *part[3] == '1';
+  char* end;
+  s.trip = strtol(part[3], &end, 10) == 1;
+  const long mood = *end == ',' ? strtol(end + 1, &end, 10) : 0;
+  const long things = *end == ',' ? strtol(end + 1, &end, 10) : 0;
+  if (*end != ';' || mood < 0 || mood > static_cast<long>(Mood::Happy) || things < 0 || things > 99) return false;
+  s.mood = static_cast<Mood>(mood);
+  s.things = static_cast<uint8_t>(things);
   strcpy(s.note, part[4]);
   out = s;
   return true;
@@ -89,6 +98,19 @@ inline FlyingHeart heartAt(uint8_t i, uint32_t ms) {
 }
 // A heart beats: true for the short moment when it is smaller.
 inline bool heartBeats(uint32_t ms) { return ms % 1200u < 160u; }
+
+// The letters z rise from the sleeping cat, sway and grow.
+constexpr uint8_t SNORES = 3;
+struct Snore {
+  int16_t x, y;
+  uint8_t cell;
+};
+inline Snore snoreAt(uint8_t i, uint32_t ms) {
+  const int t = static_cast<int>((ms + i * 1500u) % 4500u);
+  const int sway = t / 120 % 12;
+  return {static_cast<int16_t>(104 + t / 180 + (sway < 6 ? sway : 12 - sway)), static_cast<int16_t>(160 - t / 90),
+          static_cast<uint8_t>(t < 1100 ? 1 : t < 2700 ? 2 : 3)};
+}
 
 enum class Fall : uint8_t { None, Rain, Snow, Confetti, Fireworks, Hearts, Leaves, Fireflies };
 constexpr uint8_t DROPS = 22;
@@ -203,6 +225,7 @@ inline uint32_t showLength(Party show) {
     case Party::Stretch: return 2500;
     case Party::Catch: return 5000;
     case Party::Scare: return 4500;
+    case Party::Joy: return 3000;
     default: return 0;
   }
 }
@@ -216,6 +239,11 @@ inline Show showAt(uint32_t ms, uint32_t since, uint32_t seed, Phase phase, cons
   if (asked) {
     const uint32_t t = since % (asked + 2000u);
     return t < asked ? Show{s.party, t} : Show{Party::None, 0};
+  }
+  if (phase != Phase::Night && s.mood == Mood::Sad) return {Party::None, 0};  // it does not want to play
+  if (phase != Phase::Night && s.mood == Mood::Happy) {
+    const uint32_t t = ms % 20000u;
+    return t < showLength(Party::Joy) ? Show{Party::Joy, t} : Show{Party::None, 0};
   }
   const uint32_t h = catHash(ms / 60000u, seed ^ 0x77u);
   Party what;
@@ -232,6 +260,8 @@ inline Show showAt(uint32_t ms, uint32_t since, uint32_t seed, Phase phase, cons
   if (t < start || t - start >= showLength(what)) return {Party::None, 0};
   return {what, t - start};
 }
+// A sad cat looks out of the window and now and then turns back to us.
+inline bool sadTurns(uint32_t ms) { return ms % 12000u < 3500u; }
 // 1 to 3, how much of the snowman is built.
 inline uint8_t snowmanStage(uint32_t snowingMs) {
   const uint32_t stage = snowingMs / 60000u;

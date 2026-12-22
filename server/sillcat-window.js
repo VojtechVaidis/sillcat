@@ -287,13 +287,14 @@
     c.restore();
   }
 
-  const SHOWS = { bird: 10000, yarn: 6500, star: 900, tail: 3600, lick: 4000, stretch: 2500, catch: 5000, scare: 4500 };
+  const SHOWS = { bird: 10000, yarn: 6500, star: 900, tail: 3600, lick: 4000, stretch: 2500, catch: 5000, scare: 4500, joy: 3000 };
 
   // One small show of the cat that sits at x 30, like play in sillcat_window.cpp. False = the cat does not play now.
-  function play(c, scene, ms, since, cold) {
-    const length = SHOWS[scene.party], S = window.SCENE.sprites;
+  function play(c, scene, ms, since, cold, night) {
+    const happy = !SHOWS[scene.party] && scene.mood === "happy" && !night;
+    const show = happy ? "joy" : scene.party, length = SHOWS[show], S = window.SCENE.sprites;
     if (!length) return false;
-    const t = since % (length + 2000);
+    const t = since % (happy ? 20000 : length + 2000);
     if (t >= length) return false;
     const go = function (a, b, from, time) { return Math.floor(a + (b - a) * (t - from) / time); };
     if (scene.party === "star") {
@@ -311,6 +312,11 @@
       const k = Math.floor(t % 1600 / 50);
       lift = k < 10 ? k * (10 - k) * 2 : 0;
       if (lift) pose = "walkA";
+    } else if (show === "joy") {
+      const k = Math.floor(t % 1000 / 50);
+      lift = k < 10 ? k * (10 - k) * 2 : 0;
+      pose = "blink";
+      spr(c, S.heart, x + 24, 112 - lift - Math.floor(ms / 120) % 8, 3);
     } else if (scene.party === "scare") {
       if (t < 300) spr(c, S.bolt, 150, 100, 7);
       if (t < 1300) {
@@ -470,7 +476,7 @@
     const date = WEEKDAYS[t.getDay()] + " " + t.getDate() + " " + MONTHS[t.getMonth()];
     text(c, date, 120, 86, 20, ph.text);
 
-    if (scene.temp !== null) text(c, scene.temp + "°", 24, 14, 16, ph.text);
+    if (scene.temp !== null) text(c, scene.temp + "°", 24, 21, 16, ph.text);
     if (scene.note) text(c, scene.note, 120, 226, 16, S.message.card);
 
     const sprites = S.sprites;
@@ -479,17 +485,21 @@
       const all = sprites.snowman, built = scene.party === "snowman" ? [6, 10, 17][Math.min(2, Math.floor(since / 1500))] : 17;
       stand(c, all.slice(all.length - built), scene.party === "christmas" ? 4 : 190, 4);
     }
+    S.things.slice(0, scene.things || 0).forEach(function (t) { spr(c, sprites[t.sprite], t.x, t.y, t.cell); });
     if (["birthday", "anniversary", "visit", "picnic"].includes(scene.party) && drawPair(c, scene, ms, since, cold, wet)) {
       // The cat is away.
-    } else if (play(c, scene, ms, since, cold)) {
+    } else if (play(c, scene, ms, since, cold, night)) {
       // The cat has a show.
     } else if (night && scene.party !== "fireworks") {
       const rows = dressed("sleep", cold);
       if (wet) spr(c, sprites.umbrella, 34, 208 - rows.length * 5 - 28, 5);
       if (scene.trip) stand(c, sprites.suitcase, 108, 5);
       stand(c, rows, 34, 5);
-      text(c, "z", 116, 158, 18, ph.text);
-      text(c, "z", 130, 144, 24, ph.text);
+      for (let i = 0; i < 3; i++) {  // like snoreAt in scene_logic.h
+        const t = (ms + i * 1500) % 4500, sway = Math.floor(t / 120) % 12;
+        spr(c, sprites.snore, 104 + Math.floor(t / 180) + (sway < 6 ? sway : 12 - sway), 160 - Math.floor(t / 90),
+          t < 1100 ? 1 : t < 2700 ? 2 : 3);
+      }
     } else {
       let pose, x, flip = false;
       const cycle = 30000;
@@ -504,6 +514,8 @@
       } else {
         x = 30;
         pose = ms % 4000 < 200 ? "blink" : "sit";
+        // A sad cat looks out of the window and now and then turns back to us.
+        if (scene.mood === "sad") pose = (opts.since === undefined ? ms : since + 9500) % 12000 < 3500 ? "sad" : "back";
       }
       const rows = dressed(pose, cold);
       if (wet) spr(c, sprites.umbrella, x, 208 - rows.length * 5 - 28, 5, flip);
@@ -514,7 +526,7 @@
     weatherFront(c, scene, ms);
     if (opts.heart) {
       const small = ms % 1200 < 160 ? 1 : 0;  // it beats
-      spr(c, sprites.heart, 204 + small * 3, 8 + small * 3, 4 - small);
+      spr(c, sprites.heart, 204 + small * 3, 12 + small * 3, 4 - small);
     }
   }
 

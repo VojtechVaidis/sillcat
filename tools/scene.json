@@ -910,6 +910,233 @@
    ".......kbk.......",
    ".......kbk.......",
    ".....hwhwhwh....."
+  ],
+  "back": [
+   "..............",
+   "..k......k....",
+   "..kk....kk....",
+   "..kokkkkok....",
+   "..koozzoook...",
+   "..kooooooook..",
+   "..koozzooook..",
+   "...koooooook..",
+   "..koooooooook.",
+   "..koozzooooook",
+   "..kooooooooook",
+   "..koozzoooookk",
+   "..koooooookook",
+   "...kkkkkkkooo."
+  ],
+  "sad": [
+   "..............",
+   "..............",
+   "kk..........kk",
+   "kpkkkkkkkkkkpk",
+   ".kpooooooookk.",
+   "..kooooooook..",
+   "..kokkookkok..",
+   "..kowkoowkok..",
+   "..kaooppoark..",
+   "...kookkook...",
+   "..kowwwwoook..",
+   "..kowwwwooook.",
+   "..kowwwwooookk",
+   "..kowkkwooookk",
+   "...kkkkkkkkkk."
+  ],
+  "backCold": [
+   ".....ww.......",
+   "....hhhh......",
+   "..khhhhhhk....",
+   "..kkhhhhkk....",
+   "..kwwwwwwk....",
+   "..koooooook...",
+   "..kooooooook..",
+   "..koozzoooook.",
+   "...hhhhhhhhk..",
+   "..koooohhoook.",
+   "..koozzhhooook",
+   "..kooooooooook",
+   "..koozzoooookk",
+   "..koooooookook",
+   "...kkkkkkkooo."
+  ],
+  "sadCold": [
+   ".....ww.......",
+   "....hhhh......",
+   "...hhhhhh.....",
+   "kk.hhhhhh...kk",
+   "kpkwwwwwwkkkpk",
+   ".kpooooooookk.",
+   "..kooooooook..",
+   "..kokkookkok..",
+   "..kowkoowkok..",
+   "..kaooppoark..",
+   "...hhhhhhhhk..",
+   "..kohhwwooook.",
+   "..kohhwwooookk",
+   "..kowwwwooookk",
+   "..kowkkwooookk",
+   "...kkkkkkkkkk."
+  ],
+  "flower": [
+   "..hh.hh..",
+   ".hhhhhhh.",
+   ".hhmmmhh.",
+   "..hmmmh..",
+   ".hhmmmhh.",
+   ".hhhhhhh.",
+   "..hh.hh..",
+   "....u....",
+   ".uu.u.uu.",
+   "..uuuuu..",
+   ".qqqqqqq.",
+   ".qqqqqqq.",
+   "..qqqqq..",
+   "..qqqqq.."
+  ],
+  "photo": [
+   "zzzzzzzzzzz",
+   "zwwwwwwwwwz",
+   "zwxxxwbbbwz",
+   "zwxssxbssbz",
+   "zwsssxbsssz",
+   "zwvvvwqqqwz",
+   "zvvvvvqqqwz",
+   "zwwwwhwwwwz",
+   "zzzzzzzzzzz",
+   ".z.......z."
+  ],
+  "pillow": [
+   ".ii...........ii.",
+   ".iriiiiiiiiiiiri.",
+   "..iiirriiirriii..",
+   "..iiirriiirriii..",
+   ".irrrrrrrrrrrrri.",
+   ".rr...........rr."
+  ],
+  "lights": [
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "...hh....mm....aa....uu....hh....mm....aa....uu....hh....mm....aa....uu....hh...",
+   "...hh....mm....aa....uu....hh....mm....aa....uu....hh....mm....aa....uu....hh..."
+  ],
+  "cactus": [
+   "....p....",
+   "...uuu...",
+   "...uvu...",
+   ".u.uuu.u.",
+   ".u.uvu.u.",
+   ".uuuuuuu.",
+   "...uvu...",
+   "...uuu...",
+   ".zzzzzzz.",
+   "..zzzzz..",
+   "..zzzzz.."
+  ],
+  "books": [
+   ".aaaaaaaaaa",
+   ".awwaaaaaaa",
+   "hhhhhhhhhh.",
+   "hhhhhhhmhh.",
+   ".jjjjjjjjjj",
+   ".jwjjjjjjjj"
+  ],
+  "fern": [
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "...bbb...",
+   "..b.b.b..",
+   ".uubuubu.",
+   "uuvuuvuuu",
+   "uvzzzzzvu",
+   "u.zzzzz.u",
+   "v.zzzzz.v",
+   "u..zzz..u",
+   "v.......u",
+   "........v"
+  ],
+  "mug": [
+   "..c.c..",
+   ".c.c...",
+   ".......",
+   "wwwww..",
+   "whhwhww",
+   "whhhw.w",
+   "wwhwwww",
+   "wwwww.."
+  ],
+  "star": [
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....b....",
+   "....m....",
+   "...mmm...",
+   "mmmmmmmmm",
+   ".mmmmmmm.",
+   "..mmmmm..",
+   ".mmm.mmm.",
+   ".m.....m."
+  ],
+  "teddy": [
+   ".bb....bb.",
+   ".bzbbbbzb.",
+   "..bbbbbb..",
+   "..bkbbkb..",
+   "..bzkkzb..",
+   "..bbzzbb..",
+   "...hhhh...",
+   ".bbbzzbbb.",
+   ".b.bzzb.b.",
+   "..bbbbbb..",
+   ".zzb..bzz.",
+   ".zz....zz."
+  ],
+  "bowl": [
+   "..cccccc..",
+   ".c......c.",
+   "caaaaaaaac",
+   "caaaaaoaac",
+   "coaoooaaac",
+   "caoookoaac",
+   "coaoooaaua",
+   "caaaaauaac",
+   ".cmmmmumc.",
+   "..cccccc.."
+  ],
+  "kitten": [
+   ".g...g........",
+   ".gg.gg........",
+   ".gpgpgggggg...",
+   ".ggggggggggg..",
+   ".gkkgkkgggggg.",
+   ".ggrprggggggg.",
+   "..ggggggwwgggg",
+   "..gwwgggggggg."
+  ],
+  "snore": [
+   "ccccc",
+   "...c.",
+   "..c..",
+   ".c...",
+   "ccccc"
   ]
  },
  "art": [
@@ -1307,6 +1534,35 @@
    "party": "picnic",
    "trip": false,
    "troll": false
+  },
+  {
+   "note": "Misses you",
+   "minute": 870,
+   "weather": "clear",
+   "temp": 8,
+   "party": "",
+   "trip": false,
+   "troll": false,
+   "mood": "sad"
+  },
+  {
+   "note": "Is happy",
+   "minute": 890,
+   "weather": "clear",
+   "temp": 8,
+   "party": "joy",
+   "trip": false,
+   "troll": false
+  },
+  {
+   "note": "A year together",
+   "minute": 990,
+   "weather": "clear",
+   "temp": 8,
+   "party": "",
+   "trip": false,
+   "troll": false,
+   "things": 12
   }
  ],
  "fallColors": {
@@ -1326,5 +1582,79 @@
   "#6fdc8c",
   "#5db7ff",
   "#a98bff"
+ ],
+ "things": [
+  {
+   "sprite": "flower",
+   "x": 4,
+   "y": 166,
+   "cell": 3
+  },
+  {
+   "sprite": "photo",
+   "x": 204,
+   "y": 178,
+   "cell": 3
+  },
+  {
+   "sprite": "pillow",
+   "x": 84,
+   "y": 190,
+   "cell": 3
+  },
+  {
+   "sprite": "lights",
+   "x": 0,
+   "y": 0,
+   "cell": 3
+  },
+  {
+   "sprite": "cactus",
+   "x": 34,
+   "y": 175,
+   "cell": 3
+  },
+  {
+   "sprite": "books",
+   "x": 137,
+   "y": 190,
+   "cell": 3
+  },
+  {
+   "sprite": "fern",
+   "x": 1,
+   "y": 0,
+   "cell": 3
+  },
+  {
+   "sprite": "mug",
+   "x": 62,
+   "y": 184,
+   "cell": 3
+  },
+  {
+   "sprite": "star",
+   "x": 211,
+   "y": 0,
+   "cell": 3
+  },
+  {
+   "sprite": "teddy",
+   "x": 138,
+   "y": 154,
+   "cell": 3
+  },
+  {
+   "sprite": "bowl",
+   "x": 172,
+   "y": 178,
+   "cell": 3
+  },
+  {
+   "sprite": "kitten",
+   "x": 93,
+   "y": 178,
+   "cell": 2
+  }
  ]
 }

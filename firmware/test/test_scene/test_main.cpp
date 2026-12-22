@@ -17,7 +17,11 @@ void test_parse(void) {
   TEST_ASSERT_TRUE(s.party == Party::Anniversary);
   TEST_ASSERT_TRUE(parseScene("0;0;0;0;", s));
   TEST_ASSERT_TRUE(isFreezing(s));
-  const char* bad[] = {"", "1;2;0", "9;0;0;0;", "0;0;20;0;", "0;200;0;0;",
+  TEST_ASSERT_TRUE(s.mood == Mood::Calm && s.things == 0);
+  TEST_ASSERT_TRUE(parseScene("0;0;0;1,2,12;Today a, b", s));
+  TEST_ASSERT_TRUE(s.trip && s.mood == Mood::Happy && s.things == 12);
+  TEST_ASSERT_EQUAL_STRING("Today a, b", s.note);
+  const char* bad[] = {"", "1;2;0", "9;0;0;0;", "0;0;21;0;", "0;0;0;0,3,0;", "0;0;0;0,0,100;", "0;0;0;x;", "0;200;0;0;",
                        "0;0;0;0;0123456789012345678901234567890123456789012345678901234567890123"};
   for (const char* text : bad) TEST_ASSERT_FALSE(parseScene(text, s));
   TEST_ASSERT_TRUE(isFreezing(s));  // a bad text changes nothing
@@ -154,10 +158,35 @@ void test_shows(void) {
   for (Party p : {Party::Tail, Party::Lick, Party::Stretch, Party::Yarn, Party::Bird}) {
     TEST_ASSERT_TRUE(seen[static_cast<int>(p)] > 10);
   }
+  int joys = 0, turns = 0;
+  for (uint32_t ms = 0; ms < 120000; ms += 50) {
+    s.mood = Mood::Sad;
+    TEST_ASSERT_TRUE(showAt(ms, ms, 3, Phase::Day, s).what == Party::None);
+    turns += sadTurns(ms);
+    s.mood = Mood::Happy;
+    const Show joy = showAt(ms, ms, 3, Phase::Evening, s);
+    TEST_ASSERT_TRUE(joy.what == Party::None || joy.what == Party::Joy);
+    joys += joy.what == Party::Joy;
+    TEST_ASSERT_TRUE(showAt(ms, ms, 3, Phase::Night, s).what != Party::Joy);
+  }
+  TEST_ASSERT_EQUAL_INT(6 * 60, joys);
+  TEST_ASSERT_EQUAL_INT(10 * 70, turns);
   s.party = Party::Bird;
   TEST_ASSERT_TRUE(showAt(123456, 0, 3, Phase::Day, s).what == Party::Bird);
   TEST_ASSERT_EQUAL_UINT8(0, snowmanStage(0));
   TEST_ASSERT_EQUAL_UINT8(3, snowmanStage(4000000000u));
+}
+
+void test_snore_rises(void) {
+  for (uint8_t i = 0; i < SNORES; ++i) {
+    Snore last = snoreAt(i, 0);
+    for (uint32_t ms = 50; ms < 20000; ms += 50) {
+      const Snore z = snoreAt(i, ms);
+      TEST_ASSERT_TRUE(z.x >= 104 && z.x + 5 * z.cell < 160 && z.y > 100 && z.y + 5 * z.cell < 208);
+      TEST_ASSERT_TRUE(z.cell == 1 || (z.y <= last.y && z.cell >= last.cell));
+      last = z;
+    }
+  }
 }
 
 void test_sparks_and_fireflies(void) {
@@ -182,6 +211,7 @@ int main(int, char**) {
   RUN_TEST(test_sky_follows_the_clock);
   RUN_TEST(test_hearts_rise);
   RUN_TEST(test_shows);
+  RUN_TEST(test_snore_rises);
   RUN_TEST(test_sparks_and_fireflies);
   RUN_TEST(test_visit);
   RUN_TEST(test_cat_hunts);

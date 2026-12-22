@@ -17,6 +17,8 @@ The device is a 3D model, but the picture on its screen comes from the real draw
 - Plays messages: the cat brings a letter, then the text or your drawing appears. Messages can be planned.
 - Knows your calendar: countdowns to trips, birthdays, anniversaries, Christmas, New Year's Eve.
 - The cat sleeps, walks, plays with yarn, watches a bird and hunts a spider ("troll mode").
+- The cat is happy after a message and sad after two days without one.
+- Every month together adds one more thing to the window: a flower, a cactus, a fish bowl, a kitten.
 - Updates itself over Wi-Fi. A demo mode plays all the scenes.
 
 Messages may use English and Czech letters. The time zone is Central European, change it in `server/planner.py` and `firmware/src/net.cpp`.

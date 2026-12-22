@@ -4,7 +4,7 @@ import os
 import tempfile
 import threading
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 DRAWING_BYTES = 28_800
@@ -14,6 +14,8 @@ ART = ("sit", "sleep", "yawn", "walkA", "letter", "heart", "couple")  # order of
 BACKGROUNDS = ("hearts", "morning", "day", "evening", "night", "now")  # same for "backgrounds"
 MINUTES = range(1, 1441)  # how long the display shows a message
 DEFAULT_MINUTES = 60
+JOY = timedelta(minutes=10)  # after the message leaves the display
+LONELY = timedelta(days=2)  # without a message
 
 CZECH = "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
 TEXT = "".join(map(chr, range(0x21, 0x7F))) + "°–…„“" + CZECH
@@ -334,6 +336,17 @@ class Messages:
     def shown(self, message_id: int) -> None:
         with self.lock:
             self._set_shown(message_id)
+
+    def mood(self, now: datetime = None) -> str:
+        """How the cat feels: happy after a message, sad when none came for a long time."""
+        with self.lock:
+            last = max((m for m in self._messages if m["shown"]), key=lambda m: m["shown"], default=None)
+        if last is None:
+            return ""
+        age = (now or datetime.now(timezone.utc)) - datetime.fromisoformat(last["shown"])
+        if age < timedelta(minutes=last["minutes"]) + JOY:
+            return "happy"
+        return "sad" if age >= LONELY else ""
 
     def list(self) -> list:
         with self.lock:

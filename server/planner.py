@@ -19,10 +19,12 @@ QUICK_MAX = 6
 DEFAULT_QUICK = ["I love you", "On my way home", "Good night"]
 WEATHERS = ("clear", "clouds", "fog", "rain", "snow", "storm")  # order as in scene_logic.h
 PARTIES = ("", "birthday", "anniversary", "visit", "christmas", "fireworks", "valentine", "leaves", "fireflies",
-           "rainbow", "bird", "yarn", "star", "tail", "lick", "stretch", "catch", "scare", "snowman", "picnic")  # same
+           "rainbow", "bird", "yarn", "star", "tail", "lick", "stretch", "catch", "scare", "snowman", "picnic", "joy")  # same
+MOODS = ("", "sad", "happy")  # same
+MAX_THINGS = 99
 DEMO_SECONDS = 120
 TOUR = "all"  # the display itself goes through all scenes, see "demo" in scene.json
-TOUR_SECONDS = 185  # one pass and the time before the display asks
+TOUR_SECONDS = 200  # one pass and the time before the display asks
 # What can be tried on the display without waiting for the weather or the date.
 DEMOS = {
     "rain": {"weather": "rain", "temp": 12},
@@ -51,6 +53,9 @@ DEMOS = {
     "scare": {"party": "scare", "weather": "storm", "temp": 16},
     "snowman": {"party": "snowman", "weather": "snow", "temp": -5},
     "picnic": {"party": "picnic", "weather": "clear", "temp": 24},
+    "sad": {"mood": "sad"},
+    "joy": {"party": "joy"},
+    "things": {"things": MAX_THINGS},
 }
 
 
@@ -80,8 +85,13 @@ def _plural(count: int, one: str) -> str:
     return f"{count} {one}{'' if count == 1 else 's'}"
 
 
+def months_since(start: date, day: date) -> int:
+    """Whole months, the 31st counts on the last day of a shorter month."""
+    return (day.year - start.year) * 12 + day.month - start.month - (day < _month_day(day.year, day.month, start.day))
+
+
 def together(start: date, day: date) -> str:
-    months = (day.year - start.year) * 12 + day.month - start.month
+    months = months_since(start, day)
     if months <= 0:
         return "Together"
     if months % 12 == 0:
@@ -238,13 +248,16 @@ class Planner:
         tour = self.tour
         return tour[0] if tour and time.monotonic() < tour[1] else 0
 
-    def scene(self, weather=None, now: datetime = None) -> dict:
-        """weather is (name, temperature, rainbow) or None."""
+    def scene(self, weather=None, now: datetime = None, mood: str = "") -> dict:
+        """weather is (name, temperature, rainbow) or None, mood comes from the messages."""
         now = now or datetime.now(ZONE)
         today = now.date()
         name, temp, rainbow = weather or ("clear", None, False)
         party, note = season(now, rainbow)
-        scene = {"weather": name, "temp": temp, "party": party, "trip": False, "note": note}
+        scene = {"weather": name, "temp": temp, "party": party, "trip": False, "note": note, "mood": mood}
+        # One more thing stays in the window every month together.
+        months = [months_since(date.fromisoformat(e["date"]), today) for e in self.data["events"] if e["kind"] == "anniversary"]
+        scene["things"] = min(max(months + [0]), MAX_THINGS)
         coming = []
         for event in self.data["events"]:
             day = next_date(event, today)
@@ -264,7 +277,7 @@ class Planner:
                 scene["note"] = f"{event['title']} today"
         demo = self.demo
         if demo and time.monotonic() < demo[1]:
-            scene.update(demo[0])
+            scene.update({"mood": "", **demo[0]})
         return scene
 
     def listing(self, today: date = None) -> dict:
@@ -279,9 +292,10 @@ class Planner:
 
 
 def scene_header(scene: dict) -> str:
-    """weather;temperature;party;trip;note, read by scene_logic.h. Header values travel as latin-1."""
+    """weather;temperature;party;trip,mood,things;note, read by scene_logic.h. Header values travel as latin-1."""
     temp = "" if scene["temp"] is None else str(round(scene["temp"]))
-    text = f"{WEATHERS.index(scene['weather'])};{temp};{PARTIES.index(scene['party'])};{int(scene['trip'])};{scene['note']}"
+    state = f"{int(scene['trip'])},{MOODS.index(scene['mood'])},{scene['things']}"
+    text = f"{WEATHERS.index(scene['weather'])};{temp};{PARTIES.index(scene['party'])};{state};{scene['note']}"
     return text.encode("utf-8").decode("latin-1")
 
 

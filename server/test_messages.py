@@ -2,6 +2,7 @@ import ast
 import json
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -296,6 +297,23 @@ class MessagesTests(unittest.TestCase):
         del raw["troll"], raw["cleared"]
         path.write_text(json.dumps(raw), encoding="utf-8")
         self.assertEqual(messages.Messages(self.root).list()[0]["art"], "sit")
+
+
+class MoodTests(unittest.TestCase):
+    def test_mood_follows_the_last_shown_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = messages.Messages(Path(tmp))
+            self.assertEqual(queue.mood(), "")
+            queue.add_text("Hello", minutes=60)
+            now = datetime.now(timezone.utc)
+            self.assertEqual(queue.mood(now + timedelta(days=9)), "")  # not shown yet
+            queue.shown(1)
+            for later, mood in ((timedelta(minutes=5), "happy"), (timedelta(minutes=69), "happy"),
+                                (timedelta(minutes=72), ""), (timedelta(hours=47), ""), (timedelta(hours=49), "sad")):
+                self.assertEqual(queue.mood(now + later), mood, later)
+            queue.add_text("I am here", minutes=1)
+            queue.shown(2)
+            self.assertEqual(queue.mood(now + timedelta(minutes=5)), "happy")
 
 
 if __name__ == "__main__":

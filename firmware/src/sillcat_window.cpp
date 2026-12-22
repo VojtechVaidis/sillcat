@@ -14,7 +14,7 @@ constexpr int FLOOR = 208;
 constexpr int TIME_Y = 45;
 constexpr int DATE_Y = 86;
 constexpr uint16_t WIFI_OFF_COLOR = 0xF4C9;  // #f59a4a
-constexpr Rect HEART_BOX = {204, 8, 204 + 7 * CELL_HEART, 8 + 6 * CELL_HEART};
+constexpr Rect HEART_BOX = {204, 12, 204 + 7 * CELL_HEART, 12 + 6 * CELL_HEART};
 constexpr Rect WIFI_BOX = {228, 228, 234, 234};
 
 Phase curPhase;
@@ -37,10 +37,7 @@ SceneState scene;
 char sceneText[96];
 uint32_t sceneStart;
 bool inDemo;  // short scenes, nothing random
-bool asleep;
-uint8_t snoreFrom;  // the first letter over the sleeping cat
 uint8_t noteFrom;   // the first letter on the sill
-constexpr Rect SNORE_BOX = {106, 124, 140, 166};
 
 // Everything that moves over the landscape, from the back to the front.
 struct Item {
@@ -49,8 +46,9 @@ struct Item {
   uint8_t cell;
   bool flip;
 };
-enum Slot : uint8_t { CLOUD_A, CLOUD_B, BOLT, STAR, SNOWMAN, TREE, UMBRELLA, SUITCASE, CAT, CAKE, PAIR, TOY, LOVE, SLOTS };
-constexpr Slot BEHIND_TEXT = SNOWMAN;  // slots before this one
+enum Slot : uint8_t { CLOUD_A, CLOUD_B, BOLT, STAR, SNOWMAN, TREE, UMBRELLA, SUITCASE, CAT, CAKE, PAIR, TOY, LOVE,
+                      SNORE, SLOTS = SNORE + SNORES };
+constexpr Slot BEHIND_DROPS = SNOWMAN, BEHIND_THINGS = UMBRELLA;  // slots before this one
 Item items[SLOTS];
 Fall fall;
 uint32_t dropMs;  // time of the drops on the screen
@@ -92,9 +90,13 @@ void lineDrops(Rect r, int y, uint16_t* buf) {
   }
 }
 
-bool sleeps() {
-  const int pose = static_cast<int>(Cat::Sleep);
-  return items[CAT].sprite == &SCENE_CAT[pose] || items[CAT].sprite == &SCENE_CAT_COLD[pose];
+// The things that stay in the window, one more for every month together.
+void lineThings(Rect r, int y, uint16_t* buf) {
+  for (uint8_t i = 0; i < scene.things && i < SCENE_THING_COUNT; i++) {
+    SceneThing t;
+    memcpy_P(&t, &SCENE_THINGS[i], sizeof(t));
+    lineSprite(t.sprite, t.cell, t.x, t.y, false, r, y, buf);
+  }
 }
 
 Rect splashBox(const Drop& d) {
@@ -123,13 +125,15 @@ void lineSill(Rect r, int y, uint16_t* buf) {
 
 void windowLine(Rect r, int y, uint16_t* buf) {
   lineLandscape(r, y, buf);
-  lineItems(0, BEHIND_TEXT, r, y, buf);
+  lineItems(0, BEHIND_DROPS, r, y, buf);
   lineDrops(r, y, buf);
-  lineText(landscapeText(), 0, asleep ? noteFrom : snoreFrom, r, y, buf);
+  lineItems(BEHIND_DROPS, BEHIND_THINGS, r, y, buf);
+  lineThings(r, y, buf);
+  lineText(landscapeText(), 0, noteFrom, r, y, buf);
   lineText(SCENE_MESSAGE_CARD, noteFrom, textCount(), r, y, buf);
   if (lastHeart) lineSprite(SCENE_HEART, heartSmall ? CELL_HEART - 1 : CELL_HEART,
                             HEART_BOX.x0 + heartSmall * 3, HEART_BOX.y0 + heartSmall * 3, false, r, y, buf);
-  lineItems(BEHIND_TEXT, SLOTS, r, y, buf);
+  lineItems(BEHIND_THINGS, SLOTS, r, y, buf);
   lineSill(r, y, buf);
   if (squareShown) lineFill(WIFI_BOX, WIFI_OFF_COLOR, r, y, buf);
 }
@@ -170,6 +174,11 @@ void play(Show show, uint32_t ms, bool cold, Item (&next)[SLOTS]) {
   } else if (show.what == Party::Catch) {
     lift = jumpHeight(static_cast<uint8_t>(t % 1600 / 50 < 10 ? t % 1600 / 50 : 0));
     if (lift) pose = &cats[static_cast<int>(Cat::WalkA)];
+  } else if (show.what == Party::Joy) {
+    const uint32_t tick = t % 1000 / 50;
+    lift = jumpHeight(static_cast<uint8_t>(tick < 10 ? tick : 0));
+    pose = &cats[static_cast<int>(Cat::Blink)];
+    next[LOVE] = {&SCENE_HEART, static_cast<int16_t>(cat.x + 24), static_cast<int16_t>(FLOOR - 96 - lift - ms / 120 % 8), 3, false};
   } else if (show.what == Party::Scare) {
     if (t < 300) next[BOLT] = {&SCENE_BOLT, 150, 100, 7, false};
     if (t < 1300) {
@@ -294,7 +303,17 @@ bool arrange(uint32_t ms, Item (&next)[SLOTS]) {
   if (f.x > CAT_AWAY) {
     Item& it = next[CAT];
     standOn(it, (cold ? SCENE_CAT_COLD : SCENE_CAT)[static_cast<uint8_t>(f.pose)], CELL_CAT, f.x, f.flip);
+    if (f.pose == Cat::Sleep) {
+      for (uint8_t i = 0; i < SNORES; i++) {
+        const Snore z = snoreAt(i, ms);
+        next[SNORE + i] = {&SCENE_SNORE, z.x, z.y, z.cell, false};
+      }
+    }
     const bool calm = !cat.jump && !cat.happy && !prey.there;
+    if (scene.mood == Mood::Sad && calm && (f.pose == Cat::Sit || f.pose == Cat::Blink || f.pose == Cat::Yawn)) {
+      const uint32_t moodMs = inDemo ? since + 9500 : ms;  // a demo shows both
+      standOn(it, (cold ? SCENE_CAT_MORE_COLD : SCENE_CAT_MORE)[sadTurns(moodMs) ? 4 : 3], CELL_CAT, f.x);
+    }
     if (cat.happy) next[LOVE] = {&SCENE_HEART, static_cast<int16_t>(f.x + 24), static_cast<int16_t>(it.y - 26 - rise), 3, false};
     if (wet && calm && !visit.pair) {
       next[UMBRELLA] = {&SCENE_UMBRELLA, f.x, static_cast<int16_t>(it.y - 28), 5, f.flip};
@@ -306,7 +325,7 @@ bool arrange(uint32_t ms, Item (&next)[SLOTS]) {
 }
 
 bool sameItem(const Item& a, const Item& b) {
-  return a.sprite == b.sprite && a.x == b.x && a.y == b.y && a.flip == b.flip;
+  return a.sprite == b.sprite && a.x == b.x && a.y == b.y && a.cell == b.cell && a.flip == b.flip;
 }
 
 void windowMove(TFT_eSPI& tft, uint32_t ms) {
@@ -317,12 +336,9 @@ void windowMove(TFT_eSPI& tft, uint32_t ms) {
     dirty[i] = sameItem(items[i], next[i]) ? Rect{SCREEN, SCREEN, 0, 0} : unionRect(itemBox(items[i]), itemBox(next[i]));
     items[i] = next[i];
   }
-  const bool sleptBefore = asleep;
-  asleep = sleeps();
   const uint32_t before = dropMs;
   dropMs = ms;
   for (const Rect& box : dirty) paint(tft, box, windowLine);
-  if (asleep != sleptBefore) paint(tft, SNORE_BOX, windowLine);
   const uint8_t level = pileLevel(ms - snowMs);
   if (fall == Fall::Snow && level != pile) {
     pile = level;
@@ -405,12 +421,7 @@ void windowTick(TFT_eSPI& tft, const struct tm* now, Phase phase, bool heart,
     if (scene.hasTemp) {
       char temp[8];
       snprintf(temp, sizeof(temp), "%d°", scene.temp);
-      textAdd(tft, FontSmall, temp, 24, 14);
-    }
-    snoreFrom = textCount();
-    if (curPhase == Phase::Night) {
-      textAdd(tft, FontText, "z", 116, 152);
-      textAdd(tft, FontText, "z", 130, 136);
+      textAdd(tft, FontSmall, temp, 24, 21);
     }
     noteFrom = textCount();
     textAdd(tft, FontSmall, scene.note, SCREEN / 2, 226);
@@ -436,7 +447,6 @@ void windowTick(TFT_eSPI& tft, const struct tm* now, Phase phase, bool heart,
     lastTickMs = dropMs = ms;
     pile = pileLevel(ms - snowMs);
     const bool caught = arrange(ms, items);
-    asleep = sleeps();
     lastHeart = heart;
     squareShown = !wifiOk;
     needRedraw = false;

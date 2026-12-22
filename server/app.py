@@ -386,7 +386,7 @@ class _PrivateHandler(_BaseHandler):
         self._send_json(
             200,
             {"messages": items, "device_seen": device_seen, "stats": stats, "troll": self.messages.troll, "cleared": self.messages.cleared,
-             "scene": self.planner.scene(self.weather and self.weather.current()), **self.planner.listing()},
+             "scene": self.planner.scene(self.weather and self.weather.current(), mood=self.messages.mood()), **self.planner.listing()},
             no_store=True,
         )
 
@@ -733,7 +733,7 @@ class _PublicHandler(_BaseHandler):
         try:
             self.planner.run_due(self.messages)
             result = self.messages.next(self.headers.get("X-Night") == "1")
-            scene = scene_header(self.planner.scene(self.weather and self.weather.current()))
+            scene = scene_header(self.planner.scene(self.weather and self.weather.current(), mood=self.messages.mood()))
         except OSError:
             self._empty(500)
             return

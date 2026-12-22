@@ -18,6 +18,9 @@ KEY = "tajny-klic-123"
 class FakeMessages:
     check_text = staticmethod(Messages.check_text)
 
+    def mood(self):
+        return ""
+
     def __init__(self):
         self.items = {}
         self.drawings = {}
@@ -444,24 +447,24 @@ class HttpMessagesTests(unittest.TestCase):
         today = datetime.now(ZONE).date()
         item = {"title": "Vienna", "date": (today + timedelta(days=5)).isoformat(), "repeat": "none",
                 "kind": "trip", "ahead": 30}
-        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"], "0;;0;0;")
+        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"], "0;;0;0,0,0;")
         self.assertEqual(send("POST", "/api/events", item, csrf=False)[0], 403)
         self.assertEqual(send("POST", "/api/events", {**item, "date": "x"})[0], 400)
         status, _, body = send("POST", "/api/events", item)
         self.assertEqual(status, 201)
         listing = json.loads(self.priv("GET", "/api/messages")[2])
         self.assertEqual((listing["events"][0]["days"], listing["scene"]["note"]), (5, "Vienna in 5 days"))
-        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"].encode("latin-1").decode("utf-8"), "0;;0;1;Vienna in 5 days")
+        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"].encode("latin-1").decode("utf-8"), "0;;0;1,0,0;Vienna in 5 days")
         path = f"/api/events/{json.loads(body)['id']}"
         self.assertEqual(self.priv("DELETE", path, csrf=False)[0], 403)
         self.assertEqual(self.priv("DELETE", path)[0], 204)
         self.assertEqual(self.priv("DELETE", path)[0], 404)
 
-        self.assertEqual(send("PUT", "/api/quick", ["Ahoj"])[0], 204)
+        self.assertEqual(send("PUT", "/api/quick", ["Hello"])[0], 204)
         self.assertEqual(send("PUT", "/api/quick", None)[0], 400)
-        self.assertEqual(json.loads(self.priv("GET", "/api/messages")[2])["quick"], ["Ahoj"])
+        self.assertEqual(json.loads(self.priv("GET", "/api/messages")[2])["quick"], ["Hello"])
         self.assertEqual(self.priv("PUT", "/api/demo/rain")[0], 204)
-        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"], "3;12;0;0;")
+        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"], "3;12;0;0,0,0;")
         self.assertEqual(self.priv("PUT", "/api/demo/nic")[0], 400)
 
         plan = {"text": "Good morning", "art": "sit", "background": "hearts", "minutes": 30, "daily": True,

@@ -68,8 +68,20 @@ class PlannerTests(unittest.TestCase):
         ):
             scene = self.plan.scene(("snow", -3.4, False), datetime(day.year, day.month, day.day, 12))
             self.assertEqual((scene["party"], scene["trip"], scene["note"]), (party, trip, note), day)
-        self.assertEqual(scene_header(scene).encode("latin-1").decode("utf-8"), "4;-3;1;0;Happy birthday!")
-        self.assertEqual(scene_header(self.plan.scene(None, datetime(2026, 12, 2))), "0;;0;0;")
+        self.assertEqual(scene_header(scene).encode("latin-1").decode("utf-8"), "4;-3;1;0,0,6;Happy birthday!")
+        self.assertEqual(scene_header(self.plan.scene(None, datetime(2026, 12, 2))), "0;;0;0,0,3;")
+
+    def test_things_and_mood(self):
+        self.assertEqual(self.plan.scene(None, datetime(2027, 1, 1))["things"], 0)
+        self.plan.add_event(event("2026-08-31", "month", "anniversary"))
+        for day, things in ((date(2026, 8, 1), 0), (date(2026, 8, 31), 0), (date(2026, 9, 29), 0),
+                            (date(2026, 9, 30), 1), (date(2027, 2, 28), 6), (date(2027, 8, 31), 12), (date(2050, 1, 1), 99)):
+            self.assertEqual(self.plan.scene(None, datetime(day.year, day.month, day.day))["things"], things, day)
+        scene = self.plan.scene(None, datetime(2026, 10, 5), "sad")
+        self.assertEqual(scene_header(scene), "0;;%d;0,1,1;" % planner.PARTIES.index("leaves"))
+        self.plan.set_demo("joy")
+        scene = self.plan.scene(None, datetime(2026, 10, 5), "sad")
+        self.assertEqual((scene["mood"], scene["party"]), ("", "joy"))
 
     def test_demo_ends(self):
         with mock.patch.object(planner.time, "monotonic", return_value=1000.0):
@@ -91,7 +103,7 @@ class PlannerTests(unittest.TestCase):
             self.assertEqual(self.plan.tour_number(), 0)
             self.plan.set_demo("all")
             self.assertEqual(self.plan.scene()["weather"], "clear")
-        with mock.patch.object(planner.time, "monotonic", return_value=1186.0):
+        with mock.patch.object(planner.time, "monotonic", return_value=1201.0):
             self.assertEqual(self.plan.tour_number(), 0)
 
     def test_seasons(self):
@@ -179,8 +191,8 @@ class PlannerTests(unittest.TestCase):
                 self.add(start, daily)
 
     def test_quick_and_delete(self):
-        self.plan.set_quick(["Ahoj", " Jsem tu "])
-        self.assertEqual(planner.Planner(self.root).listing()["quick"], ["Ahoj", "Jsem tu"])
+        self.plan.set_quick(["Hello", " I am here "])
+        self.assertEqual(planner.Planner(self.root).listing()["quick"], ["Hello", "I am here"])
         for bad in ("x", ["a"] * 7, [""], [5]):
             with self.assertRaises(ValueError):
                 self.plan.set_quick(bad)
