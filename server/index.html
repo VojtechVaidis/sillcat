@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Správa displeje</title>
+<title>Display admin</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
@@ -143,35 +143,35 @@
 </style>
 </head>
 <body>
-<h1>Správa displeje</h1>
+<h1>Display admin</h1>
 
-<p><a class="button" href="/okno">Otevřít Okénko</a></p>
+<p><a class="button" href="/sillcat">Open Sillcat</a></p>
 
 <section>
-  <h2>Displej</h2>
+  <h2>Display</h2>
   <dl>
-    <dt>Běžící verze</dt>
+    <dt>Running version</dt>
     <dd id="running">—</dd>
-    <dt>Naposledy viděn</dt>
+    <dt>Last seen</dt>
     <dd id="seen">—</dd>
-    <dt>Stav</dt>
-    <dd><span id="device-state">Načítání…</span> <span id="stale" class="warn" hidden>Displej se neozývá</span></dd>
+    <dt>State</dt>
+    <dd><span id="device-state">Loading…</span> <span id="stale" class="warn" hidden>The display does not respond</span></dd>
   </dl>
 </section>
 
 <section>
-  <h2>Nahrát firmware</h2>
+  <h2>Upload firmware</h2>
   <form id="upload-form">
     <div>
-      <label for="file">Soubor (.bin)</label>
+      <label for="file">File (.bin)</label>
       <input id="file" name="file" type="file" accept=".bin,application/octet-stream" required>
     </div>
     <div>
-      <label for="name">Název</label>
+      <label for="name">Name</label>
       <input id="name" name="name" type="text" autocomplete="off" maxlength="60" required>
     </div>
     <div>
-      <button id="upload-btn" class="primary" type="submit">Nahrát firmware</button>
+      <button id="upload-btn" class="primary" type="submit">Upload firmware</button>
     </div>
   </form>
 </section>
@@ -179,7 +179,7 @@
 <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
 
 <section>
-  <h2>Verze</h2>
+  <h2>Versions</h2>
   <ul id="versions"></ul>
 </section>
 
@@ -218,7 +218,7 @@
   }
 
   function networkError() {
-    var err = new Error("Server je nedostupný. Zkontrolujte připojení.");
+    var err = new Error("The server is not available. Check the connection.");
     err.network = true;
     return err;
   }
@@ -231,7 +231,7 @@
         var data = null;
         try { data = body ? JSON.parse(body) : null; } catch (e) {}
         if (!res.ok) {
-          var err = new Error((data && data.error) || "Chyba serveru (" + res.status + ").");
+          var err = new Error((data && data.error) || "Server error (" + res.status + ").");
           err.status = res.status;
           throw err;
         }
@@ -244,33 +244,33 @@
 
   function relativeTime(iso) {
     var t = Date.parse(iso);
-    if (isNaN(t)) return "neznámý čas";
+    if (isNaN(t)) return "unknown time";
     var s = Math.floor((Date.now() - t) / 1000);
-    if (s < 5) return "právě teď";
-    if (s < 60) return s === 1 ? "před 1 sekundou" : "před " + s + " sekundami";
+    if (s < 5) return "just now";
+    if (s < 60) return s + " s ago";
     var m = Math.floor(s / 60);
-    if (m < 60) return m === 1 ? "před 1 minutou" : "před " + m + " minutami";
+    if (m < 60) return m + " min ago";
     var h = Math.floor(m / 60);
-    if (h < 24) return h === 1 ? "před 1 hodinou" : "před " + h + " hodinami";
+    if (h < 24) return h + " h ago";
     var d = Math.floor(h / 24);
-    return d === 1 ? "před 1 dnem" : "před " + d + " dny";
+    return d === 1 ? "1 day ago" : d + " days ago";
   }
 
   function formatDate(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso);
-    return d.toLocaleString("cs-CZ", { dateStyle: "medium", timeStyle: "short" });
+    return d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
   }
 
   function formatExact(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso);
-    return d.toLocaleString("cs-CZ", { dateStyle: "full", timeStyle: "medium" });
+    return d.toLocaleString("en-GB", { dateStyle: "full", timeStyle: "medium" });
   }
 
   function formatSize(bytes) {
     var kb = bytes / 1024;
-    return kb.toLocaleString("cs-CZ", { maximumFractionDigits: 1 }) + " kB";
+    return kb.toLocaleString("en-GB", { maximumFractionDigits: 1 }) + " kB";
   }
 
   function renderDevice() {
@@ -280,7 +280,7 @@
       runningEl.textContent = "—";
       seenEl.textContent = "—";
       seenEl.removeAttribute("title");
-      deviceStateEl.textContent = "Displej se ještě neozval";
+      deviceStateEl.textContent = "The display has not connected yet";
       staleEl.hidden = true;
       return;
     }
@@ -289,11 +289,11 @@
     seenEl.textContent = relativeTime(device.seen);
     seenEl.setAttribute("title", formatExact(device.seen));
     if (!deploy) {
-      deviceStateEl.textContent = "Nic není nasazeno";
+      deviceStateEl.textContent = "Nothing is deployed";
     } else if (device.deploy_id === deploy.id) {
-      deviceStateEl.textContent = "Aktuální";
+      deviceStateEl.textContent = "Up to date";
     } else {
-      deviceStateEl.textContent = "Čeká na aktualizaci";
+      deviceStateEl.textContent = "Waiting for the update";
     }
     var seenTime = Date.parse(device.seen);
     staleEl.hidden = isNaN(seenTime) || Date.now() - seenTime <= 15 * 60 * 1000;
@@ -318,7 +318,7 @@
     if (!versions.length) {
       var empty = document.createElement("li");
       empty.className = "muted";
-      empty.textContent = "Zatím žádné nahrané verze.";
+      empty.textContent = "No uploaded versions yet.";
       versionsEl.appendChild(empty);
       return;
     }
@@ -349,20 +349,20 @@
       if (deploy && v.id === deployedId) {
         var badge = document.createElement("span");
         badge.className = "tag deployed";
-        badge.textContent = "Nasazeno";
+        badge.textContent = "Deployed";
         info.appendChild(badge);
       }
       if (!v.has_base) {
         var warn = document.createElement("span");
         warn.className = "tag warn";
-        warn.textContent = "Bez našeho základu";
+        warn.textContent = "Without our base";
         info.appendChild(warn);
       }
       li.appendChild(info);
 
       if (!deploy || v.id !== deployedId) {
         var isNewer = deployedIndex === -1 ? true : i < deployedIndex;
-        var label = isNewer ? "Nasadit" : "Vrátit";
+        var label = isNewer ? "Deploy" : "Roll back";
         var btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = label;
@@ -421,15 +421,15 @@
     function send(confirmFlag) {
       return request("/api/deploy", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Displej": "1" },
+        headers: { "Content-Type": "application/json", "X-Display": "1" },
         body: JSON.stringify({ version: v.id, confirm: confirmFlag })
       });
     }
 
     send(false).catch(function (err) {
       if (err.status === 409) {
-        if (!window.confirm("Tento soubor nemá náš základ. Displej se po nahrání přestane sám aktualizovat. Opravdu nasadit?")) {
-          setActionStatus("Nasazení zrušeno.", "info");
+        if (!window.confirm("This file does not have our base. The display will stop updating itself after the upload. Deploy anyway?")) {
+          setActionStatus("Deployment cancelled.", "info");
           return { cancelled: true };
         }
         return send(true);
@@ -437,7 +437,7 @@
       throw err;
     }).then(function (result) {
       if (result && result.cancelled) return;
-      setActionStatus("Nasazena verze „" + v.name + "“.", "ok");
+      setActionStatus("Deployed version " + v.name + ".", "ok");
       return refresh();
     }).catch(function (err) {
       setActionStatus(err.message, "error");
@@ -460,22 +460,22 @@
     var file = fileInput.files && fileInput.files[0];
     var name = nameInput.value.trim();
     if (!file) {
-      setStatus("Vyberte soubor s firmwarem (.bin).", "error");
+      setStatus("Choose a firmware file (.bin).", "error");
       return;
     }
     if (!name) {
-      setStatus("Zadejte název firmwaru.", "error");
+      setStatus("Enter a name for the firmware.", "error");
       return;
     }
     uploading = true;
     uploadBtn.disabled = true;
-    setActionStatus("Nahrávám…", "info");
+    setActionStatus("Uploading…", "info");
     request("/api/firmware?name=" + encodeURIComponent(name), {
       method: "PUT",
-      headers: { "X-Displej": "1", "Content-Type": "application/octet-stream" },
+      headers: { "X-Display": "1", "Content-Type": "application/octet-stream" },
       body: file
     }).then(function (version) {
-      setActionStatus("Firmware „" + ((version && version.name) || name) + "“ nahrán.", "ok");
+      setActionStatus("Uploaded firmware " + ((version && version.name) || name) + ".", "ok");
       form.reset();
       return refresh();
     }).catch(function (err) {

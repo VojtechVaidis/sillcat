@@ -17,30 +17,30 @@ from messages import ART, BACKGROUNDS, DEFAULT_MINUTES, DRAWING_BYTES, AlreadySh
 from planner import Planner, UnknownItem, Weather, scene_header
 
 MAX_SIZE = 1_044_464
-BASE_MARKER = b"DISPLEJ-BASE-1"
+BASE_MARKER = b"DISPLAY-BASE-1"
 MAX_REQUEST_JSON = 65_536
 ASSETS_DIR = Path(__file__).resolve().parent
 
 APP_FILES = {
-    "/okno": ("okno.html", "text/html; charset=utf-8"),
+    "/sillcat": ("sillcat.html", "text/html; charset=utf-8"),
     "/scene.js": ("scene.js", "text/javascript; charset=utf-8"),
-    "/okno-window.js": ("okno-window.js", "text/javascript; charset=utf-8"),
-    "/okno-draw.js": ("okno-draw.js", "text/javascript; charset=utf-8"),
+    "/sillcat-window.js": ("sillcat-window.js", "text/javascript; charset=utf-8"),
+    "/sillcat-draw.js": ("sillcat-draw.js", "text/javascript; charset=utf-8"),
     "/icon.png": ("icon.png", "image/png"),
     "/widget": ("widget.html", "text/html; charset=utf-8"),
-    "/okno.json": ("okno.json", "application/json"),
-    "/okno.apk": ("okno.apk", "application/vnd.android.package-archive"),
+    "/sillcat.json": ("sillcat.json", "application/json"),
+    "/sillcat.apk": ("sillcat.apk", "application/vnd.android.package-archive"),
 }
 
 APP_MANIFEST = {
-    "name": "Okénko",
-    "short_name": "Okénko",
-    "start_url": "/okno",
+    "name": "Sillcat",
+    "short_name": "Sillcat",
+    "start_url": "/sillcat",
     "scope": "/",
     "display": "standalone",
     "background_color": "#14121f",
     "theme_color": "#14121f",
-    "lang": "cs",
+    "lang": "en",
     "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png"}],
 }
 
@@ -59,12 +59,12 @@ def _now() -> str:
 
 def clean_name(name) -> str:
     if not isinstance(name, str):
-        raise ValueError("Neplatný název.")
+        raise ValueError("Invalid name.")
     name = name.strip()
     if not 1 <= len(name) <= 60:
-        raise ValueError("Název musí mít 1 až 60 znaků.")
+        raise ValueError("The name must have 1 to 60 characters.")
     if any(unicodedata.category(ch) == "Cc" for ch in name):
-        raise ValueError("Název nesmí obsahovat řídicí znaky.")
+        raise ValueError("The name must not contain control characters.")
     return name
 
 
@@ -114,7 +114,7 @@ class Store:
                 self._next_deploy = raw["next_deploy"]
                 self._validate()
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                raise ValueError(f"Poškozený state.json: {exc}") from exc
+                raise ValueError(f"Damaged state.json: {exc}") from exc
 
     def _validate(self) -> None:
         def is_int(v):
@@ -164,14 +164,14 @@ class Store:
     def add(self, name: str, data: bytes) -> dict:
         name = clean_name(name)
         if not isinstance(data, (bytes, bytearray)):
-            raise ValueError("Neplatná data firmwaru.")
+            raise ValueError("Invalid firmware data.")
         data = bytes(data)
         if len(data) == 0:
-            raise ValueError("Firmware je prázdný.")
+            raise ValueError("The firmware is empty.")
         if len(data) > MAX_SIZE:
-            raise ValueError("Firmware je příliš velký.")
+            raise ValueError("The firmware is too large.")
         if data[0] != 0xE9:
-            raise ValueError("Firmware nemá správný začátek.")
+            raise ValueError("The firmware does not start correctly.")
         md5 = hashlib.md5(data).hexdigest()
         with self.lock:
             version_id = self._next_version
@@ -200,15 +200,15 @@ class Store:
 
     def deploy(self, version_id: int, confirm: bool) -> int:
         if not isinstance(confirm, bool):
-            raise ValueError("Neplatné potvrzení.")
+            raise ValueError("Invalid confirmation.")
         if not isinstance(version_id, int) or isinstance(version_id, bool):
-            raise NotFoundError("Verze neexistuje.")
+            raise NotFoundError("The version does not exist.")
         with self.lock:
             version = next((v for v in self._versions if v["id"] == version_id), None)
             if version is None:
-                raise NotFoundError("Verze neexistuje.")
+                raise NotFoundError("The version does not exist.")
             if not version["has_base"] and not confirm:
-                raise ConfirmationRequired("Soubor nemá náš základ. Nasazení je potřeba potvrdit.")
+                raise ConfirmationRequired("The file does not have our base. The deployment needs a confirmation.")
             deploy_id = self._next_deploy
             new_deploy = {"id": deploy_id, "version": version_id, "at": _now()}
             self._save(self._versions, new_deploy, self._device, self._next_version, deploy_id + 1)
@@ -218,9 +218,9 @@ class Store:
 
     def seen(self, version: str, deploy_id: int) -> None:
         if not isinstance(version, str):
-            raise ValueError("Neplatná verze.")
+            raise ValueError("Invalid version.")
         if not isinstance(deploy_id, int) or isinstance(deploy_id, bool) or deploy_id < 0:
-            raise ValueError("Neplatné číslo nasazení.")
+            raise ValueError("Invalid deployment number.")
         with self.lock:
             device = {"version": version, "deploy_id": deploy_id, "seen": _now()}
             self._save(self._versions, self._deploy, device, self._next_version, self._next_deploy)
@@ -240,7 +240,7 @@ class Store:
                 return None
             version = next((dict(v) for v in self._versions if v["id"] == self._deploy["version"]), None)
             if version is None:
-                raise ValueError("Poškozený stav: nasazená verze neexistuje.")
+                raise ValueError("Damaged state: the deployed version does not exist.")
             return self._deploy["id"], version, self.files / f"{version['id']}.bin"
 
 
@@ -329,7 +329,7 @@ class _PrivateHandler(_BaseHandler):
         elif isinstance(exc, ValueError):
             self._error(400, str(exc))
         elif isinstance(exc, OSError):
-            self._error(500, "Uložení se nezdařilo.")
+            self._error(500, "Saving failed.")
         else:
             raise exc
 
@@ -340,7 +340,7 @@ class _PrivateHandler(_BaseHandler):
             try:
                 body = index.read_bytes()
             except OSError:
-                self._error(404, "Nenalezeno.")
+                self._error(404, "Not found.")
                 return
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -352,7 +352,7 @@ class _PrivateHandler(_BaseHandler):
             try:
                 state = self.store.state()
             except OSError:
-                self._error(500, "Uložení se nezdařilo.")
+                self._error(500, "Saving failed.")
                 return
             self._send_json(200, state, no_store=True)
         elif path == "/api/messages":
@@ -367,11 +367,11 @@ class _PrivateHandler(_BaseHandler):
             try:
                 body = (ASSETS_DIR / name).read_bytes()
             except OSError:
-                self._error(404, "Nenalezeno.")
+                self._error(404, "Not found.")
                 return
             self._send_bytes(200, body, content_type, cache="no-cache")
         else:
-            self._error(404, "Nenalezeno.")
+            self._error(404, "Not found.")
 
     def _list_messages(self):
         try:
@@ -393,7 +393,7 @@ class _PrivateHandler(_BaseHandler):
     def _get_drawing(self, segment: str):
         message_id = _parse_id(segment)
         if message_id is None:
-            self._error(404, "Nenalezeno.")
+            self._error(404, "Not found.")
             return
         try:
             data = self.messages.drawing(message_id)
@@ -405,35 +405,35 @@ class _PrivateHandler(_BaseHandler):
     def _read_json(self):
         """The JSON body, or None after an error was sent."""
         if self.headers.get("Transfer-Encoding") is not None:
-            self._error(411, "Je vyžadována délka obsahu.")
+            self._error(411, "Content length is required.")
             return None
         raw_length = self.headers.get("Content-Length")
         if raw_length is None:
-            self._error(400, "Chybí tělo požadavku.")
+            self._error(400, "The request body is missing.")
             return None
         try:
             length = int(raw_length)
         except ValueError:
-            self._error(400, "Neplatná délka obsahu.")
+            self._error(400, "Invalid content length.")
             return None
         if length < 0 or length > MAX_REQUEST_JSON:
-            self._error(400, "Neplatná délka obsahu.")
+            self._error(400, "Invalid content length.")
             return None
         try:
             body = self.rfile.read(length)
         except OSError:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return None
         if len(body) != length:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return None
         try:
             payload = json.loads(body.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
-            self._error(400, "Neplatný JSON.")
+            self._error(400, "Invalid JSON.")
             return None
         if payload is None:
-            self._error(400, "Neplatný JSON.")
+            self._error(400, "Invalid JSON.")
         return payload
 
     def _post_message(self):
@@ -441,7 +441,7 @@ class _PrivateHandler(_BaseHandler):
         if payload is None:
             return
         if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
-            self._error(400, "Chybí text vzkazu.")
+            self._error(400, "The message text is missing.")
             return
         try:
             record = self.messages.add_text(
@@ -471,7 +471,7 @@ class _PrivateHandler(_BaseHandler):
 
     def _put_drawing(self, now: bool, minutes):
         if self.headers.get("Transfer-Encoding") is not None:
-            self._error(411, "Je vyžadována délka obsahu.")
+            self._error(411, "Content length is required.")
             return
         raw_length = self.headers.get("Content-Length")
         try:
@@ -479,15 +479,15 @@ class _PrivateHandler(_BaseHandler):
         except ValueError:
             length = -1
         if length != DRAWING_BYTES:
-            self._error(400, f"Kresba musí mít přesně {DRAWING_BYTES} bajtů.")
+            self._error(400, f"The drawing must have exactly {DRAWING_BYTES} bytes.")
             return
         try:
             data = self.rfile.read(length)
         except OSError:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return
         if len(data) != length:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return
         try:
             record = self.messages.add_drawing(data, now, minutes)
@@ -500,7 +500,7 @@ class _PrivateHandler(_BaseHandler):
         parsed = urlsplit(self.path)
         planned = re.fullmatch(r"/api/(events|plans)/([0-9]{1,10})", parsed.path)
         if not planned and not parsed.path.startswith("/api/messages/"):
-            self._error(404, "Nenalezeno.")
+            self._error(404, "Not found.")
             return
         if not self._check_csrf():
             return
@@ -509,7 +509,7 @@ class _PrivateHandler(_BaseHandler):
             return
         message_id = _parse_id(parsed.path[len("/api/messages/"):])
         if message_id is None:
-            self._error(404, "Nenalezeno.")
+            self._error(404, "Not found.")
             return
         try:
             self.messages.delete(message_id)
@@ -520,8 +520,8 @@ class _PrivateHandler(_BaseHandler):
         self.end_headers()
 
     def _check_csrf(self) -> bool:
-        if self.headers.get("X-Displej") != "1":
-            self._error(403, "Chybí hlavička X-Displej.")
+        if self.headers.get("X-Display") != "1":
+            self._error(403, "The X-Display header is missing.")
             return False
         return True
 
@@ -556,7 +556,7 @@ class _PrivateHandler(_BaseHandler):
             self.end_headers()
             return
         if parsed.path != "/api/firmware":
-            self._error(404, "Nenalezeno.")
+            self._error(404, "Not found.")
             return
         if not self._check_csrf():
             return
@@ -567,33 +567,33 @@ class _PrivateHandler(_BaseHandler):
             self._error(400, str(exc))
             return
         if self.headers.get("Transfer-Encoding") is not None:
-            self._error(411, "Je vyžadována délka obsahu.")
+            self._error(411, "Content length is required.")
             return
         raw_length = self.headers.get("Content-Length")
         if raw_length is None:
-            self._error(411, "Je vyžadována délka obsahu.")
+            self._error(411, "Content length is required.")
             return
         try:
             length = int(raw_length)
         except ValueError:
-            self._error(400, "Neplatná délka obsahu.")
+            self._error(400, "Invalid content length.")
             return
         if length < 0:
-            self._error(400, "Neplatná délka obsahu.")
+            self._error(400, "Invalid content length.")
             return
         if length == 0:
-            self._error(400, "Firmware je prázdný.")
+            self._error(400, "The firmware is empty.")
             return
         if length > MAX_SIZE:
-            self._error(400, "Firmware je příliš velký.")
+            self._error(400, "The firmware is too large.")
             return
         try:
             data = self.rfile.read(length)
         except OSError:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return
         if len(data) != length:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return
         try:
             version = self.store.add(name, data)
@@ -601,7 +601,7 @@ class _PrivateHandler(_BaseHandler):
             self._error(400, str(exc))
             return
         except OSError:
-            self._error(500, "Uložení se nezdařilo.")
+            self._error(500, "Saving failed.")
             return
         self._send_json(201, version)
 
@@ -628,48 +628,48 @@ class _PrivateHandler(_BaseHandler):
                 self._planner(lambda: self.planner.add_plan(payload, self.messages))
             return
         if parsed.path != "/api/deploy":
-            self._error(404, "Nenalezeno.")
+            self._error(404, "Not found.")
             return
         if not self._check_csrf():
             return
         if self.headers.get("Transfer-Encoding") is not None:
-            self._error(411, "Je vyžadována délka obsahu.")
+            self._error(411, "Content length is required.")
             return
         raw_length = self.headers.get("Content-Length")
         if raw_length is None:
-            self._error(400, "Chybí tělo požadavku.")
+            self._error(400, "The request body is missing.")
             return
         try:
             length = int(raw_length)
         except ValueError:
-            self._error(400, "Neplatná délka obsahu.")
+            self._error(400, "Invalid content length.")
             return
         if length < 0 or length > MAX_REQUEST_JSON:
-            self._error(400, "Neplatná délka obsahu.")
+            self._error(400, "Invalid content length.")
             return
         try:
             body = self.rfile.read(length)
         except OSError:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return
         if len(body) != length:
-            self._error(400, "Přenos se přerušil.")
+            self._error(400, "The transfer was interrupted.")
             return
         try:
             payload = json.loads(body.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
-            self._error(400, "Neplatný JSON.")
+            self._error(400, "Invalid JSON.")
             return
         if not isinstance(payload, dict):
-            self._error(400, "Neplatný požadavek.")
+            self._error(400, "Invalid request.")
             return
         version_id = payload.get("version")
         if not isinstance(version_id, int) or isinstance(version_id, bool):
-            self._error(400, "Chybí číslo verze.")
+            self._error(400, "The version number is missing.")
             return
         confirm = payload.get("confirm", False)
         if not isinstance(confirm, bool):
-            self._error(400, "Neplatné potvrzení.")
+            self._error(400, "Invalid confirmation.")
             return
         try:
             deploy_id = self.store.deploy(version_id, confirm)
@@ -683,7 +683,7 @@ class _PrivateHandler(_BaseHandler):
             self._error(400, str(exc))
             return
         except OSError:
-            self._error(500, "Uložení se nezdařilo.")
+            self._error(500, "Saving failed.")
             return
         self._send_json(200, {"deploy_id": deploy_id})
 
@@ -895,7 +895,7 @@ def make_servers(store: Store, key: str, private_addr, public_addr, messages=Non
 def main() -> int:
     key = os.environ.get("DEVICE_KEY", "")
     if not key.strip():
-        print("Chybí DEVICE_KEY.", file=sys.stderr)
+        print("DEVICE_KEY is missing.", file=sys.stderr)
         return 1
     data_dir = os.environ.get("DATA_DIR", "/data")
     try:
@@ -903,7 +903,7 @@ def main() -> int:
         messages = Messages(Path(data_dir) / "messages")
         planner = Planner(Path(data_dir))
     except Exception as exc:
-        print(f"Chyba stavu serveru: {exc}", file=sys.stderr)
+        print(f"Server state error: {exc}", file=sys.stderr)
         return 1
     stop = threading.Event()
     weather = None

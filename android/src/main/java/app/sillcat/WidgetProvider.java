@@ -1,4 +1,4 @@
-package app.okenko;
+package app.sillcat;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;

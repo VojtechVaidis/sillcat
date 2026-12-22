@@ -1,4 +1,4 @@
-package app.okenko;
+package app.sillcat;
 
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -24,14 +24,14 @@ public class Updater extends BroadcastReceiver {
         if (MainActivity.visible || confirmation != null) return;
         if (!context.getPackageManager().canRequestPackageInstalls()) return;
         try {
-            HttpURLConnection info = open("/okno.json");
+            HttpURLConnection info = open("/sillcat.json");
             int latest;
             try (InputStream in = info.getInputStream()) {
                 latest = new JSONObject(new String(in.readAllBytes(), "UTF-8")).getInt("version");
             }
             if (latest > BuildConfig.VERSION_CODE) install(context);
         } catch (IOException | JSONException e) {
-            Log.w("Okenko", "update check failed", e);
+            Log.w("Sillcat", "update check failed", e);
         }
     }
 
@@ -43,9 +43,9 @@ public class Updater extends BroadcastReceiver {
         params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id = installer.createSession(params);
         try (PackageInstaller.Session session = installer.openSession(id)) {
-            HttpURLConnection apk = open("/okno.apk");
+            HttpURLConnection apk = open("/sillcat.apk");
             try (InputStream in = apk.getInputStream();
-                 OutputStream out = session.openWrite("okno.apk", 0, apk.getContentLengthLong())) {
+                 OutputStream out = session.openWrite("sillcat.apk", 0, apk.getContentLengthLong())) {
                 in.transferTo(out);
                 session.fsync(out);
             }
@@ -76,7 +76,7 @@ public class Updater extends BroadcastReceiver {
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             confirmation = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
-            Log.w("Okenko", "update failed: " + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+            Log.w("Sillcat", "update failed: " + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         }
     }
 }

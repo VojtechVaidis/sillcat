@@ -52,7 +52,7 @@ TFT_eSPI& screenBegin() {
 void screenPortal(const char* ssid, const char* pass, bool recovery) {
   tft.fillScreen(TFT_BLACK);
 
-  const char* title = recovery ? "Nouzový režim" : "Připojte se k displeji";
+  const char* title = recovery ? "Recovery mode" : "Connect to the display";
   drawCentered(tft, title, TITLE_Y, FontText);
 
   std::string data = wifiQr(ssid, pass);
@@ -76,11 +76,11 @@ void screenPortal(const char* ssid, const char* pass, bool recovery) {
     }
     tft.endWrite();
   } else {
-    drawCentered(tft, "QR kód nelze zobrazit", QR_Y + QR_SIDE_PX / 2, FontSmall);
+    drawCentered(tft, "QR code not available", QR_Y + QR_SIDE_PX / 2, FontSmall);
   }
 
   drawCentered(tft, ssid, SSID_Y, FontSmall);
-  std::string passLine = std::string("Heslo: ") + pass;
+  std::string passLine = std::string("Password: ") + pass;
   drawCentered(tft, passLine.c_str(), PASS_Y, FontSmall);
   screenBrightness(100);
 }

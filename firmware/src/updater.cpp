@@ -119,7 +119,7 @@ static void runCheck() {
     Serial.println("updater: cannot store deploy id");
     return;
   }
-  screenMessage("Aktualizuji…");
+  screenMessage("Updating…");
   if (downloadOffer(offer)) {
     if (!LittleFS.rename("/deploy.tmp", "/deploy")) {
       LittleFS.remove("/deploy.tmp");
@@ -129,7 +129,7 @@ static void runCheck() {
     return;
   }
   LittleFS.remove("/deploy.tmp");
-  screenMessage("Aktualizace\nse nezdařila");
+  screenMessage("The update\nfailed");
   delay(3000);
   if (netState() == NetState::Running) {
     appSetup(screenBegin());

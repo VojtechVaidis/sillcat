@@ -5,10 +5,10 @@ def serverUrl = providers.gradleProperty('serverUrl').get()
 def build = providers.gradleProperty('buildNumber').get().toInteger()
 
 android {
-    namespace = 'app.okenko'
+    namespace = 'app.sillcat'
     compileSdk = 36
     defaultConfig {
-        applicationId = 'app.okenko'
+        applicationId = 'app.sillcat'
         minSdk = 35
         targetSdk = 36
         versionCode = build
@@ -22,9 +22,9 @@ android {
     }
     signingConfigs {
         release {
-            storeFile = file('okno.jks')
-            storePassword = file('okno.password').text.trim()
-            keyAlias = 'okno'
+            storeFile = file('sillcat.jks')
+            storePassword = file('sillcat.password').text.trim()
+            keyAlias = 'sillcat'
             keyPassword = storePassword
         }
     }

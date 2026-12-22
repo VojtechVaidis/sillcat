@@ -15,9 +15,9 @@ void setup() {
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextDatum(MC_DATUM);
   tft.setTextSize(2);
-  tft.drawString("Krok 2: Wi-Fi", 120, 40);
+  tft.drawString("Step 2: Wi-Fi", 120, 40);
   tft.drawString(netApSsid(), 120, 75);
-  tft.drawString("Heslo:", 120, 115);
+  tft.drawString("Password:", 120, 115);
   tft.drawString(AP_PASSWORD, 120, 145);
   tft.drawString("192.168.4.1", 120, 195);
   pinMode(BACKLIGHT_PIN, OUTPUT);

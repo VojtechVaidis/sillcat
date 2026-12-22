@@ -4,12 +4,12 @@ __pycache__/
 *.bin
 firmware/include/secrets.h
 server/.env
-server/okno.apk
-server/okno.json
+server/sillcat.apk
+server/sillcat.json
 android/.gradle/
 android/build/
-android/okno.jks
-android/okno.password
+android/sillcat.jks
+android/sillcat.password
 android/src/main/res/drawable-nodpi/icon.png
 server/data/
 .DS_Store

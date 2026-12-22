@@ -15,8 +15,8 @@ from urllib.parse import quote
 
 import app
 
-BIN = b"\xe9" + b"x" * 100 + b"DISPLEJ-BASE-1"
-BIN2 = b"\xe9" + b"y" * 50 + b"DISPLEJ-BASE-1"
+BIN = b"\xe9" + b"x" * 100 + b"DISPLAY-BASE-1"
+BIN2 = b"\xe9" + b"y" * 50 + b"DISPLAY-BASE-1"
 NO_BASE = b"\xe9" + b"z" * 40
 KEY = "tajny-klic-123"
 
@@ -63,8 +63,8 @@ class ServerTests(unittest.TestCase):
         finally:
             conn.close()
 
-    def upload(self, data=BIN, name="hodiny-1", headers=None):
-        hdrs = {"X-Displej": "1"}
+    def upload(self, data=BIN, name="clock-1", headers=None):
+        hdrs = {"X-Display": "1"}
         if headers is not None:
             hdrs.update(headers)
         return self.request(
@@ -72,7 +72,7 @@ class ServerTests(unittest.TestCase):
         )
 
     def deploy(self, version, confirm=False, headers=None):
-        hdrs = {"X-Displej": "1", "Content-Type": "application/json"}
+        hdrs = {"X-Display": "1", "Content-Type": "application/json"}
         if headers is not None:
             hdrs.update(headers)
         return self.request(
@@ -83,7 +83,7 @@ class ServerTests(unittest.TestCase):
             headers=hdrs,
         )
 
-    def public_get(self, path, deploy=None, version="hodiny-1", key=KEY):
+    def public_get(self, path, deploy=None, version="clock-1", key=KEY):
         hdrs = {}
         if key is not None:
             hdrs["X-Device-Key"] = key
@@ -146,7 +146,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(
             set(version), {"id", "name", "uploaded", "size", "md5", "has_base"}
         )
-        self.assertEqual(version["name"], "hodiny-1")
+        self.assertEqual(version["name"], "clock-1")
         self.assertEqual(version["size"], len(BIN))
         self.assertEqual(version["md5"], hashlib.md5(BIN).hexdigest())
         self.assertTrue(version["has_base"])
@@ -174,12 +174,12 @@ class ServerTests(unittest.TestCase):
         _, _, body = self.upload()
         vid = json.loads(body)["id"]
         self.deploy(vid)
-        status, _, body = self.public_get("/check", deploy=1, version="hodiny-1")
+        status, _, body = self.public_get("/check", deploy=1, version="clock-1")
         self.assertEqual(status, 204)
         self.assertEqual(body, b"")
         device = self.store.state()["device"]
         self.assertIsNotNone(device)
-        self.assertEqual(device["version"], "hodiny-1")
+        self.assertEqual(device["version"], "clock-1")
         self.assertEqual(device["deploy_id"], 1)
         parse_iso_z(device["seen"])
 
@@ -216,7 +216,7 @@ class ServerTests(unittest.TestCase):
         headers = (
             "PUT /api/firmware?name=velky HTTP/1.1\r\n"
             "Host: localhost\r\n"
-            "X-Displej: 1\r\n"
+            "X-Display: 1\r\n"
             f"Content-Length: {app.MAX_SIZE + 1}\r\n\r\n"
         ).encode()
         response = self.raw_exchange(self.private, headers)
@@ -227,16 +227,16 @@ class ServerTests(unittest.TestCase):
         for name in ["", "   ", "a" * 61, "a\x07b"]:
             status, _, _ = self.upload(data=BIN, name=name)
             self.assertEqual(status, 400, name)
-        status, _, body = self.upload(data=BIN, name="  Hodiny  ")
+        status, _, body = self.upload(data=BIN, name="  Clock  ")
         self.assertEqual(status, 201)
-        self.assertEqual(json.loads(body)["name"], "Hodiny")
+        self.assertEqual(json.loads(body)["name"], "Clock")
         self.assertEqual(len(self.store.state()["versions"]), 1)
 
     def test_truncated_upload_rejected(self):
         payload = (
-            "PUT /api/firmware?name=hodiny-1 HTTP/1.1\r\n"
+            "PUT /api/firmware?name=clock-1 HTTP/1.1\r\n"
             "Host: localhost\r\n"
-            "X-Displej: 1\r\n"
+            "X-Display: 1\r\n"
             f"Content-Length: {len(BIN) + 100}\r\n\r\n"
         ).encode() + BIN[:50]
         response = self.raw_exchange(self.private, payload)
@@ -247,7 +247,7 @@ class ServerTests(unittest.TestCase):
         base = (
             "PUT /api/firmware?name=x HTTP/1.1\r\n"
             "Host: localhost\r\n"
-            "X-Displej: 1\r\n"
+            "X-Display: 1\r\n"
         )
         response = self.raw_exchange(
             self.private,
@@ -264,7 +264,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 409)
         self.assertEqual(
             json.loads(body),
-            {"error": "Soubor nemá náš základ. Nasazení je potřeba potvrdit."},
+            {"error": "The file does not have our base. The deployment needs a confirmation."},
         )
         self.assertIsNone(self.store.state()["deploy"])
         status, _, body = self.deploy(vid, confirm=True)
@@ -277,7 +277,7 @@ class ServerTests(unittest.TestCase):
         self.assertIn("error", json.loads(body))
 
     def test_write_without_header_is_403(self):
-        status, _, _ = self.upload(data=BIN, headers={"X-Displej": ""})
+        status, _, _ = self.upload(data=BIN, headers={"X-Display": ""})
         self.assertEqual(status, 403)
         status, _, _ = self.request(
             self.private,
@@ -335,8 +335,8 @@ class ServerTests(unittest.TestCase):
     def test_version_header_is_sanitized(self):
         vid = json.loads(self.upload()[2])["id"]
         self.deploy(vid)
-        raw_version = "hodiny\t-1" + "x" * 100
-        expected = ("hodiny-1" + "x" * 100)[:60]
+        raw_version = "clock\t-1" + "x" * 100
+        expected = ("clock-1" + "x" * 100)[:60]
         status, _, _ = self.public_get("/check", deploy=1, version=raw_version)
         self.assertEqual(status, 204)
         device = self.store.state()["device"]
@@ -388,7 +388,7 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(self.store.state(), before)
             self.assertIsNone(self.store.current())
             with self.assertRaises(OSError):
-                self.store.seen("hodiny-1", 1)
+                self.store.seen("clock-1", 1)
             self.assertEqual(self.store.state(), before)
         self.assertEqual(app.Store(self.root).state(), before)
 
@@ -408,12 +408,12 @@ class ServerTests(unittest.TestCase):
             status, _, body = self.upload(BIN2, "v2")
             self.assertEqual(status, 500)
             self.assertEqual(
-                json.loads(body), {"error": "Uložení se nezdařilo."}
+                json.loads(body), {"error": "Saving failed."}
             )
             status, _, body = self.deploy(vid)
             self.assertEqual(status, 500)
             self.assertEqual(
-                json.loads(body), {"error": "Uložení se nezdařilo."}
+                json.loads(body), {"error": "Saving failed."}
             )
         self.assertEqual(self.store.state(), before)
         self.assertEqual(

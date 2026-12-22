@@ -1,5 +1,5 @@
 services:
-  displej:
+  display:
     build: .
     user: "1000:1000"
     restart: unless-stopped

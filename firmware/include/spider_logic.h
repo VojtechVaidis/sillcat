@@ -1,6 +1,6 @@
 #pragma once
 // Pure spider movement for the troll mode, no Arduino dependencies.
-// okno-window.js has the same movement for the preview in the app.
+// sillcat-window.js has the same movement for the preview in the app.
 #include <cmath>
 #include <cstdint>
 

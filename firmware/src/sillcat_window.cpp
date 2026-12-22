@@ -1,9 +1,9 @@
-#include "okno.h"
+#include "sillcat.h"
 #include <Arduino.h>
 #include <stdio.h>
 #include <string.h>
 #include "fonts.h"
-#include "okno_paint.h"
+#include "sillcat_paint.h"
 
 namespace {
 
@@ -60,7 +60,8 @@ constexpr Rect PILE_BOX = {0, FLOOR - 2 * PILE_LEVELS, SCREEN, FLOOR + 4};
 bool squareShown;
 
 const char* const WEEKDAYS[7] = {
-    "neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"};
+    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+const char* const MONTHS[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
 Rect itemBox(const Item& it) {
   if (!it.sprite) return {SCREEN, SCREEN, 0, 0};
@@ -390,11 +391,11 @@ void windowTick(TFT_eSPI& tft, const struct tm* now, Phase phase, bool heart,
   if (textChanged || full) {
     if (now) {
       snprintf(timeText, sizeof(timeText), "%d:%02d", now->tm_hour, now->tm_min);
-      snprintf(dateText, sizeof(dateText), "%s %d. %d.", WEEKDAYS[now->tm_wday],
-               now->tm_mday, now->tm_mon + 1);
+      snprintf(dateText, sizeof(dateText), "%s %d %s", WEEKDAYS[now->tm_wday],
+               now->tm_mday, MONTHS[now->tm_mon]);
     } else {
       strcpy(timeText, "--:--");
-      strcpy(dateText, "Čekám na čas…");
+      strcpy(dateText, "Waiting for time…");
     }
     const Rect oldBox = textBox;
     textClear();

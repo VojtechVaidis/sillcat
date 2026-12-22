@@ -155,12 +155,12 @@ void test_restore_after_reboot(void) {
 
 void test_wrap_words(void) {
   const auto m = utf8Chars;
-  assertLines(wrapText("ahoj světe", 5, m), {"ahoj", "světe"});
-  assertLines(wrapText("ahoj světe", 10, m), {"ahoj světe"});
-  assertLines(wrapText("ahoj světe", 11, m), {"ahoj světe"});
+  assertLines(wrapText("blue cafés", 5, m), {"blue", "cafés"});
+  assertLines(wrapText("blue cafés", 10, m), {"blue cafés"});
+  assertLines(wrapText("blue cafés", 11, m), {"blue cafés"});
   assertLines(wrapText("a b c d", 3, m), {"a b", "c d"});
-  assertLines(wrapText("  ahoj   světe  ", 5, m), {"ahoj", "světe"});
-  assertLines(wrapText("jeden dva tři", 9, m), {"jeden dva", "tři"});
+  assertLines(wrapText("  blue   cafés  ", 5, m), {"blue", "cafés"});
+  assertLines(wrapText("three two ten", 9, m), {"three two", "ten"});
 }
 
 void test_wrap_breaks_long_word(void) {
@@ -170,8 +170,8 @@ void test_wrap_breaks_long_word(void) {
   assertLines(wrapText("abcdefghij", 4, m), {"abcd", "efgh", "ij"});
   assertLines(wrapText("abcdefgh", 5, m), {"abcde", "fgh"});
 
-  const std::string czech = "žluťoučký";
-  const auto lines = wrapText(czech, 5, m);
+  const std::string accents = "žluťoučký";
+  const auto lines = wrapText(accents, 5, m);
   assertLines(lines, {"žluťo", "učký"});
   std::string joined;
   for (const std::string& l : lines) {
@@ -179,7 +179,7 @@ void test_wrap_breaks_long_word(void) {
     TEST_ASSERT_TRUE(utf8Chars(l) <= 5);
     joined += l;
   }
-  TEST_ASSERT_EQUAL_STRING(czech.c_str(), joined.c_str());
+  TEST_ASSERT_EQUAL_STRING(accents.c_str(), joined.c_str());
 
   // A single character wider than maxWidth still gets its own line.
   auto wide = [](const std::string& s) {
@@ -202,8 +202,8 @@ void test_wrap_newlines(void) {
   assertLines(wrapText("a\n", 5, m), {"a", ""});
   assertLines(wrapText("\na", 5, m), {"", "a"});
   assertLines(wrapText("", 5, m), {""});
-  assertLines(wrapText("ahoj světe\n\n123456", 5, m),
-              {"ahoj", "světe", "", "12345", "6"});
+  assertLines(wrapText("blue cafés\n\n123456", 5, m),
+              {"blue", "cafés", "", "12345", "6"});
 }
 
 void test_cleared_message_leaves_no_trace(void) {

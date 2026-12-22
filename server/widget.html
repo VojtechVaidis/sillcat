@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
 <meta charset="utf-8">
-<title>Okénko – widget</title>
+<title>Sillcat – widget</title>
 <script src="/scene.js"></script>
-<script src="/okno-window.js"></script>
+<script src="/sillcat-window.js"></script>
 <script>
 // Drawn in the background by the Android app, which takes the picture through window.Widget.
 (async function () {
@@ -13,7 +13,7 @@
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const now = new Date();
-    const live = OknoWindow.current(data.messages, now, data.cleared);
+    const live = SillcatWindow.current(data.messages, now, data.cleared);
     const message = live.message;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = SIZE;
@@ -23,17 +23,17 @@
 
     if (!message) {
       // At this second the cat sits with open eyes.
-      OknoWindow.drawWindow(canvas, { now: new Date(new Date(now).setSeconds(1, 0)), heart: live.heart, clock: false, scene: data.scene });
+      SillcatWindow.drawWindow(canvas, { now: new Date(new Date(now).setSeconds(1, 0)), heart: live.heart, clock: false, scene: data.scene });
     } else if (message.kind === 'draw') {
       const drawing = await fetch('/api/drawing/' + message.id);
       if (!drawing.ok) throw new Error('HTTP ' + drawing.status);
       const small = document.createElement('canvas');
       small.width = small.height = 240;
-      OknoWindow.drawDrawing(small, new Uint8Array(await drawing.arrayBuffer()));
+      SillcatWindow.drawDrawing(small, new Uint8Array(await drawing.arrayBuffer()));
       c.drawImage(small, 0, 0);
     } else {
       const art = SCENE.art.findIndex(function (a) { return a.sprite === message.art; });
-      OknoWindow.drawText(canvas, message.text, art, message.background, { now: now, scene: data.scene });
+      SillcatWindow.drawText(canvas, message.text, art, message.background, { now: now, scene: data.scene });
     }
 
     // The next moment the picture changes: time of day, midnight, or the end of the message.
@@ -45,9 +45,9 @@
     }
     const next = Math.min.apply(null, times.filter(function (t) { return t > now; }));
     const offline = !data.device_seen || now - Date.parse(data.device_seen) > 10 * MINUTE;
-    const color = message ? '' : SCENE.phases[OknoWindow.phaseAt(now.getHours())].text;
+    const color = message ? '' : SCENE.phases[SillcatWindow.phaseAt(now.getHours())].text;
     window.Widget.done(canvas.toDataURL('image/png').split(',')[1], color,
-      offline ? 'Displej je offline' : '', next - now);
+      offline ? 'The display is offline' : '', next - now);
   } catch (err) {
     window.Widget.failed();
   }

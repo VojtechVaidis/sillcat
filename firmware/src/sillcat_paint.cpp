@@ -1,4 +1,4 @@
-#include "okno_paint.h"
+#include "sillcat_paint.h"
 #include <Arduino.h>
 #include <math.h>
 #include "spider_logic.h"

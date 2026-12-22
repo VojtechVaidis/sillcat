@@ -235,5 +235,5 @@
     };
   }
 
-  window.OknoDraw = { create: create };
+  window.SillcatDraw = { create: create };
 })();

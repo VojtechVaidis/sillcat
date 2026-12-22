@@ -8,8 +8,8 @@ void tearDown(void) {}
 
 void test_wifi_qr(void) {
   TEST_ASSERT_EQUAL_STRING(
-      "WIFI:T:WPA;S:Displej-A1B2;P:abc23456;;",
-      wifiQr("Displej-A1B2", "abc23456").c_str());
+      "WIFI:T:WPA;S:Display-A1B2;P:abc23456;;",
+      wifiQr("Display-A1B2", "abc23456").c_str());
   TEST_ASSERT_EQUAL_STRING(
       "WIFI:T:WPA;S:a\\\\b\\;c\\,d\\:e\\\"f;P:x\\\\y\\;z\\,w\\:v\\\"u;;",
       wifiQr("a\\b;c,d:e\"f", "x\\y;z,w:v\"u").c_str());

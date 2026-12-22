@@ -4,7 +4,7 @@
 #include <TFT_eSPI.h>
 #include <time.h>
 #include "messages.h"
-#include "okno.h"
+#include "sillcat.h"
 #include "scene_logic.h"
 
 constexpr int FPS = 24;
@@ -16,7 +16,7 @@ static MsgState message;
 const SceneState& messagesScene() { return scene; }
 const MsgState& messagesState() { return message; }
 bool messagesText(std::string& out) {
-  out = "Miluju tě";
+  out = "I love you";
   return true;
 }
 

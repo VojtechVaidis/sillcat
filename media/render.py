@@ -273,7 +273,7 @@ def main(args):
         render(scene, Path(args[1]).resolve())
         return
     scene, camera = studio(800, 600, 20)
-    root, picture, _ = device("okenko", "orange")
+    root, picture, _ = device("sillcat", "orange")
     if what == "still":
         frame = int(args[1])
         show(picture, frame)

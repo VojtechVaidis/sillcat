@@ -916,63 +916,63 @@
   {
    "sprite": "sit",
    "cell": 5,
-   "label": "Sedí"
+   "label": "Sits"
   },
   {
    "sprite": "sleep",
    "cell": 5,
-   "label": "Spí"
+   "label": "Sleeps"
   },
   {
    "sprite": "yawn",
    "cell": 5,
-   "label": "Zívá"
+   "label": "Yawns"
   },
   {
    "sprite": "walkA",
    "cell": 5,
-   "label": "Jde"
+   "label": "Walks"
   },
   {
    "sprite": "letter",
    "cell": 5,
-   "label": "Nese psaní"
+   "label": "Brings a letter"
   },
   {
    "sprite": "heart",
    "cell": 10,
-   "label": "Srdce"
+   "label": "Heart"
   },
   {
    "sprite": "couple",
    "cell": 3,
-   "label": "My dva"
+   "label": "The two of us"
   }
  ],
  "backgrounds": [
   {
    "name": "hearts",
-   "label": "Srdíčka"
+   "label": "Hearts"
   },
   {
    "name": "morning",
-   "label": "Ráno"
+   "label": "Morning"
   },
   {
    "name": "day",
-   "label": "Den"
+   "label": "Day"
   },
   {
    "name": "evening",
-   "label": "Večer"
+   "label": "Evening"
   },
   {
    "name": "night",
-   "label": "Noc"
+   "label": "Night"
   },
   {
    "name": "now",
-   "label": "Podle času"
+   "label": "By the clock"
   }
  ],
  "spiderPauseMs": 3000,
@@ -1030,7 +1030,7 @@
  "demoSceneMs": 5000,
  "demo": [
   {
-   "note": "Ráno",
+   "note": "Morning",
    "minute": 500,
    "weather": "clear",
    "temp": 8,
@@ -1039,7 +1039,7 @@
    "troll": false
   },
   {
-   "note": "Poledne",
+   "note": "Noon",
    "minute": 720,
    "weather": "clear",
    "temp": 8,
@@ -1048,7 +1048,7 @@
    "troll": false
   },
   {
-   "note": "Stmívá se",
+   "note": "Dusk",
    "minute": 1000,
    "weather": "clear",
    "temp": 8,
@@ -1057,7 +1057,7 @@
    "troll": false
   },
   {
-   "note": "Západ slunce",
+   "note": "Sunset",
    "minute": 1230,
    "weather": "clear",
    "temp": 8,
@@ -1066,7 +1066,7 @@
    "troll": false
   },
   {
-   "note": "Noc",
+   "note": "Night",
    "minute": 60,
    "weather": "clear",
    "temp": 8,
@@ -1075,7 +1075,7 @@
    "troll": false
   },
   {
-   "note": "Mraky",
+   "note": "Clouds",
    "minute": 840,
    "weather": "clouds",
    "temp": 9,
@@ -1084,7 +1084,7 @@
    "troll": false
   },
   {
-   "note": "Mlha",
+   "note": "Fog",
    "minute": 540,
    "weather": "fog",
    "temp": 4,
@@ -1093,7 +1093,7 @@
    "troll": false
   },
   {
-   "note": "Déšť",
+   "note": "Rain",
    "minute": 840,
    "weather": "rain",
    "temp": 12,
@@ -1102,7 +1102,7 @@
    "troll": false
   },
   {
-   "note": "Bouřka",
+   "note": "Storm",
    "minute": 1140,
    "weather": "storm",
    "temp": 17,
@@ -1111,7 +1111,7 @@
    "troll": false
   },
   {
-   "note": "Sníh a mráz",
+   "note": "Snow and frost",
    "minute": 840,
    "weather": "snow",
    "temp": -4,
@@ -1120,7 +1120,7 @@
    "troll": false
   },
   {
-   "note": "Za 12 dní Vídeň",
+   "note": "Vienna in 12 days",
    "minute": 780,
    "weather": "clear",
    "temp": 8,
@@ -1129,7 +1129,7 @@
    "troll": false
   },
   {
-   "note": "Všechno nejlepší!",
+   "note": "Happy birthday!",
    "minute": 900,
    "weather": "clear",
    "temp": 8,
@@ -1138,7 +1138,7 @@
    "troll": false
   },
   {
-   "note": "2 roky spolu",
+   "note": "2 years together",
    "minute": 1200,
    "weather": "clear",
    "temp": 8,
@@ -1147,7 +1147,7 @@
    "troll": false
   },
   {
-   "note": "Procházka s pusou",
+   "note": "Walk with a kiss",
    "minute": 660,
    "weather": "clear",
    "temp": 8,
@@ -1156,7 +1156,7 @@
    "troll": false
   },
   {
-   "note": "Lov pavouka",
+   "note": "Spider hunt",
    "minute": 960,
    "weather": "clear",
    "temp": 8,
@@ -1165,7 +1165,7 @@
    "troll": true
   },
   {
-   "note": "Vánoce",
+   "note": "Christmas",
    "minute": 1110,
    "weather": "snow",
    "temp": -2,
@@ -1174,7 +1174,7 @@
    "troll": false
   },
   {
-   "note": "Silvestr",
+   "note": "New Year's Eve",
    "minute": 1430,
    "weather": "clear",
    "temp": 1,
@@ -1183,7 +1183,7 @@
    "troll": false
   },
   {
-   "note": "Valentýn",
+   "note": "Valentine's Day",
    "minute": 900,
    "weather": "clear",
    "temp": 8,
@@ -1192,7 +1192,7 @@
    "troll": false
   },
   {
-   "note": "Podzim",
+   "note": "Autumn",
    "minute": 930,
    "weather": "clouds",
    "temp": 12,
@@ -1201,7 +1201,7 @@
    "troll": false
   },
   {
-   "note": "Světlušky",
+   "note": "Fireflies",
    "minute": 1370,
    "weather": "clear",
    "temp": 19,
@@ -1210,7 +1210,7 @@
    "troll": false
   },
   {
-   "note": "Duha",
+   "note": "Rainbow",
    "minute": 900,
    "weather": "clear",
    "temp": 17,
@@ -1219,7 +1219,7 @@
    "troll": false
   },
   {
-   "note": "Padající hvězda",
+   "note": "Falling star",
    "minute": 30,
    "weather": "clear",
    "temp": 8,
@@ -1228,7 +1228,7 @@
    "troll": false
   },
   {
-   "note": "Ptáček",
+   "note": "Bird",
    "minute": 620,
    "weather": "clear",
    "temp": 15,
@@ -1237,7 +1237,7 @@
    "troll": false
   },
   {
-   "note": "Klubíčko",
+   "note": "Yarn",
    "minute": 800,
    "weather": "clear",
    "temp": 8,
@@ -1246,7 +1246,7 @@
    "troll": false
   },
   {
-   "note": "Honí si ocas",
+   "note": "Chasing its tail",
    "minute": 850,
    "weather": "clear",
    "temp": 8,
@@ -1255,7 +1255,7 @@
    "troll": false
   },
   {
-   "note": "Myje se",
+   "note": "Washing itself",
    "minute": 880,
    "weather": "clear",
    "temp": 8,
@@ -1264,7 +1264,7 @@
    "troll": false
   },
   {
-   "note": "Protahuje se",
+   "note": "Stretching",
    "minute": 450,
    "weather": "clear",
    "temp": 8,
@@ -1273,7 +1273,7 @@
    "troll": false
   },
   {
-   "note": "Chytá vločky",
+   "note": "Catching snowflakes",
    "minute": 780,
    "weather": "snow",
    "temp": -3,
@@ -1282,7 +1282,7 @@
    "troll": false
   },
   {
-   "note": "Lekla se",
+   "note": "Scared",
    "minute": 1080,
    "weather": "storm",
    "temp": 16,
@@ -1291,7 +1291,7 @@
    "troll": false
   },
   {
-   "note": "Sněhulák",
+   "note": "Snowman",
    "minute": 700,
    "weather": "snow",
    "temp": -5,
@@ -1300,7 +1300,7 @@
    "troll": false
   },
   {
-   "note": "Piknik",
+   "note": "Picnic",
    "minute": 840,
    "weather": "clear",
    "temp": 24,

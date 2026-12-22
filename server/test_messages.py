@@ -101,7 +101,7 @@ class MessagesTests(unittest.TestCase):
         record = self.queue.add_text("x" * 120)
         self.assertEqual(len(record["text"]), 120)
         self.assertEqual(self.queue.add_text("  ahoj \n")["text"], "ahoj")
-        self.assertEqual(self.queue.add_text("řádek1\r\nřádek2")["text"], "řádek1\nřádek2")
+        self.assertEqual(self.queue.add_text("line1\r\nline2")["text"], "line1\nline2")
         self.assertEqual(self.queue.add_text("e\u0301")["text"], "é")
 
     def test_unsupported_character_named(self):
@@ -194,8 +194,8 @@ class MessagesTests(unittest.TestCase):
     def test_history_capped(self):
         first = self.queue.add_drawing(DRAWING)
         for i in range(2, messages.KEEP_SHOWN + 2):
-            self.queue.add_text(f"zpráva {i}")
-        waiting = self.queue.add_text("čeká")
+            self.queue.add_text(f"message {i}")
+        waiting = self.queue.add_text("waiting")
         for message_id in range(1, messages.KEEP_SHOWN + 2):
             self.queue.shown(message_id)
 
@@ -248,16 +248,16 @@ class MessagesTests(unittest.TestCase):
         self.assertEqual(self.queue.add_text("b")["id"], 3)
 
     def test_picture_and_night(self):
-        self.assertEqual(self.queue.add_text("ráno")["art"], "sit")
+        self.assertEqual(self.queue.add_text("morning")["art"], "sit")
         urgent = self.queue.add_text("hned", "heart", True)
-        self.assertEqual(self.queue.next()[1], "ráno".encode())
+        self.assertEqual(self.queue.next()[1], "morning".encode())
         self.assertEqual(self.queue.next(night=True)[0]["id"], urgent["id"])
         self.queue.shown(urgent["id"])
         self.assertIsNone(self.queue.next(night=True))
         with self.assertRaises(ValueError):
             self.queue.add_text("x", "pes")
         with self.assertRaises(ValueError):
-            self.queue.add_text("x", background="vesmír")
+            self.queue.add_text("x", background="space")
         for minutes in (0, 1441, True, None, "60", 1.5):
             with self.assertRaises(ValueError):
                 self.queue.add_text("x", minutes=minutes)
@@ -275,7 +275,7 @@ class MessagesTests(unittest.TestCase):
         self.assertTrue(messages.Messages(self.root).troll)
 
     def test_clear(self):
-        shown = self.queue.add_text("první")["id"]
+        shown = self.queue.add_text("first")["id"]
         self.queue.shown(shown)
         drawing = self.queue.add_drawing(bytes(messages.DRAWING_BYTES))["id"]
         self.queue.set_troll(True)
@@ -285,10 +285,10 @@ class MessagesTests(unittest.TestCase):
         self.assertIsNone(self.queue.next())
         again = messages.Messages(self.root)
         self.assertEqual((again.cleared, again.troll), (drawing, False))
-        self.assertGreater(again.add_text("nový")["id"], again.cleared)
+        self.assertGreater(again.add_text("new")["id"], again.cleared)
 
     def test_records_without_picture_still_load(self):
-        self.queue.add_text("starý")
+        self.queue.add_text("old")
         path = self.root / "messages.json"
         raw = json.loads(path.read_text(encoding="utf-8"))
         for record in raw["messages"]:

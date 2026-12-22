@@ -11,7 +11,7 @@ import planner
 from planner import next_date, scene_header, together, weather_name
 
 
-def event(day="2026-08-14", repeat="month", kind="anniversary", ahead=7, title="výročí"):
+def event(day="2026-08-14", repeat="month", kind="anniversary", ahead=7, title="anniversary"):
     return {"title": title, "date": day, "repeat": repeat, "kind": kind, "ahead": ahead}
 
 
@@ -33,9 +33,9 @@ class DateTests(unittest.TestCase):
 
     def test_together(self):
         start = date(2026, 8, 14)
-        for day, text in ((date(2026, 9, 14), "1 měsíc spolu"), (date(2026, 12, 14), "4 měsíce spolu"),
-                          (date(2027, 1, 14), "5 měsíců spolu"), (date(2027, 8, 14), "1 rok spolu"),
-                          (date(2028, 8, 14), "2 roky spolu"), (date(2031, 8, 14), "5 let spolu")):
+        for day, text in ((date(2026, 9, 14), "1 month together"), (date(2026, 12, 14), "4 months together"),
+                          (date(2027, 1, 14), "5 months together"), (date(2027, 8, 14), "1 year together"),
+                          (date(2028, 8, 14), "2 years together"), (date(2031, 8, 14), "5 years together")):
             self.assertEqual(together(start, day), text)
 
     def test_weather_codes(self):
@@ -55,20 +55,20 @@ class PlannerTests(unittest.TestCase):
     def test_scene_through_the_year(self):
         self.plan.add_event(event())
         self.plan.add_event(event("2027-03-08", "year", "birthday", 30, "narozeniny"))
-        self.plan.add_event(event("2027-01-03", "none", "trip", 30, "Vídeň"))
+        self.plan.add_event(event("2027-01-03", "none", "trip", 30, "Vienna"))
         for day, party, trip, note in (
             (date(2026, 12, 2), "", False, ""),
-            (date(2026, 12, 14), "anniversary", False, "4 měsíce spolu"),
-            (date(2026, 12, 22), "christmas", True, "Za 12 dní Vídeň"),
-            (date(2027, 1, 1), "christmas", True, "Za 2 dny Vídeň"),
-            (date(2027, 1, 2), "christmas", True, "Zítra Vídeň"),
-            (date(2027, 1, 3), "christmas", True, "Dnes Vídeň"),
+            (date(2026, 12, 14), "anniversary", False, "4 months together"),
+            (date(2026, 12, 22), "christmas", True, "Vienna in 12 days"),
+            (date(2027, 1, 1), "christmas", True, "Vienna in 2 days"),
+            (date(2027, 1, 2), "christmas", True, "Vienna tomorrow"),
+            (date(2027, 1, 3), "christmas", True, "Vienna today"),
             (date(2027, 1, 4), "christmas", False, ""),
-            (date(2027, 3, 8), "birthday", False, "Všechno nejlepší!"),
+            (date(2027, 3, 8), "birthday", False, "Happy birthday!"),
         ):
             scene = self.plan.scene(("snow", -3.4, False), datetime(day.year, day.month, day.day, 12))
             self.assertEqual((scene["party"], scene["trip"], scene["note"]), (party, trip, note), day)
-        self.assertEqual(scene_header(scene).encode("latin-1").decode("utf-8"), "4;-3;1;0;Všechno nejlepší!")
+        self.assertEqual(scene_header(scene).encode("latin-1").decode("utf-8"), "4;-3;1;0;Happy birthday!")
         self.assertEqual(scene_header(self.plan.scene(None, datetime(2026, 12, 2))), "0;;0;0;")
 
     def test_demo_ends(self):
@@ -109,7 +109,7 @@ class PlannerTests(unittest.TestCase):
     def test_calendar_before_season(self):
         self.plan.add_event(event("2026-12-24", "year", "birthday"))
         scene = self.plan.scene(None, datetime(2026, 12, 24, 8))
-        self.assertEqual((scene["party"], scene["note"]), ("birthday", "Všechno nejlepší!"))
+        self.assertEqual((scene["party"], scene["note"]), ("birthday", "Happy birthday!"))
 
     def test_rainbow_after_rain(self):
         weather = planner.Weather("1", "2")
@@ -141,14 +141,14 @@ class PlannerTests(unittest.TestCase):
         self.assertGreaterEqual(planner.TOUR_SECONDS, len(scene["demo"]) * scene["demoSceneMs"] / 1000 + 25)
 
     def test_bad_events(self):
-        for bad in (None, event("zítra"), event(repeat="week"), event(kind="x"), event(ahead=-1), event(ahead=True),
+        for bad in (None, event("tomorrow"), event(repeat="week"), event(kind="x"), event(ahead=-1), event(ahead=True),
                     event(title=""), event(title="x" * 21), event(title="a\nb"), event(title="😀")):
             with self.assertRaises(ValueError):
                 self.plan.add_event(bad)
         self.assertEqual(self.plan.listing()["events"], [])
 
     def add(self, start, daily, now=datetime(2026, 12, 21, 22, 0)):
-        return self.plan.add_plan({"text": "Dobré ráno", "art": "sit", "background": "morning", "minutes": 60,
+        return self.plan.add_plan({"text": "Good morning", "art": "sit", "background": "morning", "minutes": 60,
                                    "start": start, "daily": daily}, self.queue, now)
 
     def test_plan_once(self):
@@ -158,7 +158,7 @@ class PlannerTests(unittest.TestCase):
         self.plan.run_due(self.queue, datetime(2026, 12, 22, 6, 45, 3))
         self.plan.run_due(self.queue, datetime(2026, 12, 22, 6, 45, 23))
         sent = self.queue.list()
-        self.assertEqual([(m["text"], m["now"], m["minutes"]) for m in sent], [("Dobré ráno", True, 60)])
+        self.assertEqual([(m["text"], m["now"], m["minutes"]) for m in sent], [("Good morning", True, 60)])
         self.assertEqual(self.plan.listing()["plans"], [])
 
     def test_plan_daily(self):

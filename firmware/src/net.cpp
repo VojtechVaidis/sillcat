@@ -8,13 +8,13 @@
 #include <DNSServer.h>
 
 static const char PAGE_HEAD_A[] PROGMEM = R"HTML(<!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 )HTML";
 
 static const char PAGE_HEAD_B[] PROGMEM = R"HTML(<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Displej</title>
+<title>Display</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0 auto;padding:16px;max-width:480px;color:#111;background:#fff}
@@ -30,24 +30,24 @@ a.link{display:inline-block;padding:12px 0;min-height:44px;font-size:16px}
 </style>
 </head>
 <body>
-<h1>Nastavení displeje</h1>
+<h1>Display setup</h1>
 <form method="post" action="/wifi">
 <h2>Wi-Fi</h2>
 )HTML";
 
-static const char PAGE_AFTER_LIST[] PROGMEM = R"HTML(<label>Jiná síť (skrytá)
+static const char PAGE_AFTER_LIST[] PROGMEM = R"HTML(<label>Another network (hidden)
 <input type="text" name="ssid" maxlength="32" autocomplete="off">
 </label>
-<label>Heslo
+<label>Password
 <input type="password" name="password" maxlength="63" autocomplete="off">
 </label>
-<button type="submit">Připojit</button>
+<button type="submit">Connect</button>
 </form>
-<p><a class="link" href="/scan">Hledat znovu</a></p>
+<p><a class="link" href="/scan">Search again</a></p>
 <h2>Firmware</h2>
 <form method="post" action="/update" enctype="multipart/form-data">
 <input type="file" name="firmware" accept=".bin" required>
-<button type="submit">Nahrát firmware</button>
+<button type="submit">Upload firmware</button>
 </form>
 </body>
 </html>
@@ -127,15 +127,15 @@ static void handleRoot() {
   page += FPSTR(PAGE_HEAD_B);
 
   if (failedSsid.length() > 0) {
-    page += F("<p>Připojení k ");
+    page += F("<p>Connecting to ");
     page += htmlEscape(failedSsid);
-    page += F(" se nezdařilo. Zkontrolujte heslo.</p>");
+    page += F(" failed. Check the password.</p>");
   }
 
   if (count == WIFI_SCAN_RUNNING) {
-    page += F("<p>Hledám sítě…</p>");
+    page += F("<p>Looking for networks…</p>");
   } else if (count < 0) {
-    page += F("<p>Sítě se nepodařilo vyhledat.</p>");
+    page += F("<p>Could not search for networks.</p>");
   } else {
     page += F("<ul class=\"nets\">");
     for (int8_t i = 0; i < count; ++i) {
@@ -172,12 +172,12 @@ static void handleWifi() {
 
   if (ssid.length() < 1 || ssid.length() > 32) {
     webServer.send(400, "text/plain; charset=utf-8",
-                   "Chyba: název sítě musí mít 1 až 32 znaků.");
+                   "Error: the network name must have 1 to 32 characters.");
     return;
   }
   if (pass.length() != 0 && (pass.length() < 8 || pass.length() > 63)) {
     webServer.send(400, "text/plain; charset=utf-8",
-                   "Chyba: heslo musí být prázdné nebo mít 8 až 63 znaků.");
+                   "Error: the password must be empty or have 8 to 63 characters.");
     return;
   }
 
@@ -192,7 +192,7 @@ static void handleWifi() {
   WiFi.begin(savedSsid.c_str(), savedPass.c_str(), 0, nullptr, false);
   WiFi.persistent(false);
 
-  String reply = F("<!doctype html><meta charset=\"utf-8\"><p>Připojuji se k ");
+  String reply = F("<!doctype html><meta charset=\"utf-8\"><p>Connecting to ");
   reply += htmlEscape(savedSsid);
   reply += F("…</p>");
   webServer.send(200, "text/html; charset=utf-8", reply);
@@ -225,18 +225,18 @@ static void handleUpdateUpload() {
     }
     if (uploadState == UploadState::Empty) {
       if (up.buf[0] != 0xE9) {
-        failUpdate(F("první bajt není 0xE9"));
+        failUpdate(F("the first byte is not 0xE9"));
         return;
       }
       uploadState = UploadState::Receiving;
     }
     if (!Update.isRunning()) {
-      failUpdate(F("aktualizace není spuštěna"));
+      failUpdate(F("the update is not running"));
       return;
     }
     if (Update.write(up.buf, up.currentSize) != up.currentSize) {
       failUpdate(Update.hasError() ? Update.getErrorString()
-                                   : String(F("zápis se nezdařil")));
+                                   : String(F("writing failed")));
     }
   } else if (up.status == UPLOAD_FILE_END) {
     if (uploadState == UploadState::Idle || uploadState == UploadState::Done ||
@@ -244,7 +244,7 @@ static void handleUpdateUpload() {
       return;
     }
     if (uploadState == UploadState::Empty) {
-      failUpdate(F("prázdný soubor"));
+      failUpdate(F("the file is empty"));
       return;
     }
     if (Update.hasError()) {
@@ -258,7 +258,7 @@ static void handleUpdateUpload() {
     uploadState = UploadState::Done;
   } else if (up.status == UPLOAD_FILE_ABORTED) {
     if (uploadState != UploadState::Idle && uploadState != UploadState::Done) {
-      failUpdate(F("přenos přerušen"));
+      failUpdate(F("the transfer was interrupted"));
     }
     clearUploadState();
   }
@@ -266,21 +266,21 @@ static void handleUpdateUpload() {
 
 static void handleUpdateDone() {
   if (uploadState == UploadState::Failed) {
-    String message = F("Aktualizace selhala: ");
-    message += uploadError.length() ? uploadError : String(F("neznámá chyba"));
+    String message = F("Update failed: ");
+    message += uploadError.length() ? uploadError : String(F("unknown error"));
     clearUploadState();
     webServer.send(500, "text/plain; charset=utf-8", message);
     return;
   }
   if (uploadState != UploadState::Done) {
     clearUploadState();
-    webServer.send(400, "text/plain; charset=utf-8", "Chyba: žádný soubor.");
+    webServer.send(400, "text/plain; charset=utf-8", "Error: no file.");
     return;
   }
   clearUploadState();
   webServer.client().setNoDelay(true);
   webServer.send(200, "text/plain; charset=utf-8",
-                 "Aktualizace dokončena, displej se restartuje…");
+                 "Update finished, the display is restarting…");
   delay(500);
   webServer.client().stop();
   restartAfterUpdate();
@@ -341,7 +341,7 @@ void netBegin(bool recovery) {
   recoveryMode = recovery;
   startMs = millis();
   lastRetryMs = startMs;
-  snprintf(apSsid, sizeof(apSsid), "Displej-%04X",
+  snprintf(apSsid, sizeof(apSsid), "Display-%04X",
            static_cast<unsigned>(ESP.getChipId() & 0xFFFFu));
 
   configTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.cloudflare.com");

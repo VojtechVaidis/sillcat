@@ -8,7 +8,7 @@
 #include "updater.h"
 
 // The server looks for this marker to recognise firmware that can update itself.
-static const char BASE_MARKER[] PROGMEM __attribute__((used)) = "DISPLEJ-BASE-1";
+static const char BASE_MARKER[] PROGMEM __attribute__((used)) = "DISPLAY-BASE-1";
 static const uint32_t HEALTHY_AFTER_MS = 60000;
 
 static TFT_eSPI* tft;
@@ -20,7 +20,7 @@ static void show(NetState state) {
   shown = state;
   if (state == NetState::Portal) screenPortal(netApSsid(), AP_PASSWORD, recovery);
   else if (state == NetState::Running) appSetup(*tft);
-  else screenMessage("Připojuji se\nk Wi-Fi…");
+  else screenMessage("Connecting\nto Wi-Fi…");
 }
 
 void setup() {

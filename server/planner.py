@@ -16,7 +16,7 @@ REPEATS = ("none", "month", "year")
 MAX_TITLE = 20
 MAX_ITEMS = 100
 QUICK_MAX = 6
-DEFAULT_QUICK = ["Miluju tě", "Už jedu domů", "Dobrou noc"]
+DEFAULT_QUICK = ["I love you", "On my way home", "Good night"]
 WEATHERS = ("clear", "clouds", "fog", "rain", "snow", "storm")  # order as in scene_logic.h
 PARTIES = ("", "birthday", "anniversary", "visit", "christmas", "fireworks", "valentine", "leaves", "fireflies",
            "rainbow", "bird", "yarn", "star", "tail", "lick", "stretch", "catch", "scare", "snowman", "picnic")  # same
@@ -31,13 +31,13 @@ DEMOS = {
     "fog": {"weather": "fog", "temp": 5},
     "clouds": {"weather": "clouds", "temp": 9},
     "clear": {"weather": "clear", "temp": 23},
-    "trip": {"trip": True, "note": "Za 12 dní Vídeň"},
-    "birthday": {"party": "birthday", "note": "Všechno nejlepší!"},
-    "anniversary": {"party": "anniversary", "note": "2 roky spolu"},
+    "trip": {"trip": True, "note": "Vienna in 12 days"},
+    "birthday": {"party": "birthday", "note": "Happy birthday!"},
+    "anniversary": {"party": "anniversary", "note": "2 years together"},
     "visit": {"party": "visit"},
-    "christmas": {"party": "christmas", "weather": "snow", "temp": -2, "note": "Veselé Vánoce"},
-    "fireworks": {"party": "fireworks", "weather": "clear", "note": "Šťastný nový rok"},
-    "valentine": {"party": "valentine", "weather": "clear", "note": "Šťastného Valentýna"},
+    "christmas": {"party": "christmas", "weather": "snow", "temp": -2, "note": "Merry Christmas"},
+    "fireworks": {"party": "fireworks", "weather": "clear", "note": "Happy New Year"},
+    "valentine": {"party": "valentine", "weather": "clear", "note": "Happy Valentine's Day"},
     "leaves": {"party": "leaves", "weather": "clouds", "temp": 12},
     "fireflies": {"party": "fireflies", "weather": "clear", "temp": 19},
     "rainbow": {"party": "rainbow", "weather": "clear", "temp": 17},
@@ -76,38 +76,38 @@ def next_date(event: dict, today: date):
     return _month_day(today.year + today.month // 12, today.month % 12 + 1, start.day)
 
 
-def _plural(count: int, one: str, few: str, many: str) -> str:
-    return f"{count} {one if count == 1 else few if 2 <= count <= 4 else many}"
+def _plural(count: int, one: str) -> str:
+    return f"{count} {one}{'' if count == 1 else 's'}"
 
 
 def together(start: date, day: date) -> str:
     months = (day.year - start.year) * 12 + day.month - start.month
     if months <= 0:
-        return "Spolu"
+        return "Together"
     if months % 12 == 0:
-        return _plural(months // 12, "rok", "roky", "let") + " spolu"
-    return _plural(months, "měsíc", "měsíce", "měsíců") + " spolu"
+        return _plural(months // 12, "year") + " together"
+    return _plural(months, "month") + " together"
 
 
 def _title(value) -> str:
-    title = clean_text(value, MAX_TITLE, "Název")
+    title = clean_text(value, MAX_TITLE, "The name")
     if "\n" in title:
-        raise ValueError("Název musí být na jednom řádku.")
+        raise ValueError("The name must be on one line.")
     return title
 
 
 def _event(raw) -> dict:
     if not isinstance(raw, dict):
-        raise ValueError("Neplatná událost.")
+        raise ValueError("Invalid event.")
     try:
         day = date.fromisoformat(raw.get("date"))
     except (TypeError, ValueError):
-        raise ValueError("Neplatné datum.") from None
+        raise ValueError("Invalid date.") from None
     if raw.get("repeat") not in REPEATS or raw.get("kind") not in KINDS:
-        raise ValueError("Neplatná událost.")
+        raise ValueError("Invalid event.")
     ahead = raw.get("ahead")
     if not _is_int(ahead) or not 0 <= ahead <= 366:
-        raise ValueError("Neplatný počet dní odpočtu.")
+        raise ValueError("Invalid number of countdown days.")
     return {"title": _title(raw.get("title")), "date": day.isoformat(), "repeat": raw["repeat"],
             "kind": raw["kind"], "ahead": ahead}
 
@@ -116,12 +116,12 @@ def season(now: datetime, rainbow: bool = False) -> tuple:
     """(party, note) of this day of the year, the calendar has priority."""
     day = (now.month, now.day)
     if day == (12, 31) and now.hour >= 18 or day == (1, 1) and now.hour < 1:
-        return "fireworks", "Šťastný nový rok" if day == (1, 1) else ""
+        return "fireworks", "Happy New Year" if day == (1, 1) else ""
     if day >= (12, 10) or day <= (1, 6):
-        note = "Veselé Vánoce" if (12, 24) <= day <= (12, 26) else "Šťastný nový rok" if day == (1, 1) else ""
+        note = "Merry Christmas" if (12, 24) <= day <= (12, 26) else "Happy New Year" if day == (1, 1) else ""
         return "christmas", note
     if day == (2, 14):
-        return "valentine", "Šťastného Valentýna"
+        return "valentine", "Happy Valentine's Day"
     if rainbow:
         return "rainbow", ""
     if (6, 10) <= day <= (8, 10):
@@ -150,7 +150,7 @@ class Planner:
                     raise ValueError("next_id")
                 self.data = raw
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                raise ValueError(f"Poškozený planner.json: {exc}") from exc
+                raise ValueError(f"Damaged planner.json: {exc}") from exc
 
     def _save(self, **changes) -> None:
         data = {**self.data, **changes}
@@ -160,7 +160,7 @@ class Planner:
     def _add(self, name: str, item: dict) -> dict:
         with self.lock:
             if len(self.data[name]) >= MAX_ITEMS:
-                raise ValueError("Je toho moc, nejdřív něco smaž.")
+                raise ValueError("There are too many, delete something first.")
             item = {"id": self.data["next_id"], **item}
             self._save(**{name: self.data[name] + [item], "next_id": item["id"] + 1})
             return item
@@ -172,14 +172,14 @@ class Planner:
         """A message for a given time, once or every day."""
         now = now or datetime.now(ZONE)
         if not isinstance(raw, dict) or not isinstance(raw.get("daily"), bool):
-            raise ValueError("Neplatný plán.")
+            raise ValueError("Invalid plan.")
         try:
             first = datetime.fromisoformat(raw.get("start"))
         except (TypeError, ValueError):
-            raise ValueError("Neplatný čas.") from None
+            raise ValueError("Invalid time.") from None
         first = first.replace(tzinfo=None, second=0, microsecond=0)
         if first <= now.replace(tzinfo=None):
-            raise ValueError("Tenhle čas už byl.")
+            raise ValueError("This time has already passed.")
         text, art, background, minutes = messages.check_text(
             raw.get("text"), raw.get("art"), raw.get("background"), raw.get("minutes"))
         return self._add("plans", {"text": text, "art": art, "background": background, "minutes": minutes,
@@ -189,12 +189,12 @@ class Planner:
         with self.lock:
             kept = [i for i in self.data[name] if i["id"] != item_id]
             if len(kept) == len(self.data[name]):
-                raise UnknownItem("Už neexistuje.")
+                raise UnknownItem("It no longer exists.")
             self._save(**{name: kept})
 
     def set_quick(self, raw) -> None:
         if not isinstance(raw, list) or len(raw) > QUICK_MAX:
-            raise ValueError(f"Rychlých vzkazů může být nejvýš {QUICK_MAX}.")
+            raise ValueError(f"There can be at most {QUICK_MAX} quick messages.")
         texts = [clean_text(t) for t in raw]
         with self.lock:
             self._save(quick=texts)
@@ -225,7 +225,7 @@ class Planner:
 
     def set_demo(self, name: str) -> None:
         if name not in ("off", TOUR) and name not in DEMOS:
-            raise ValueError("Neznámá ukázka.")
+            raise ValueError("Unknown demo.")
         self.tour = None
         if name == TOUR:
             self.demo = None
@@ -254,14 +254,14 @@ class Planner:
             days, _, _, event = min(coming)
             scene["trip"] = event["kind"] == "trip"
             if days:
-                when = "Zítra" if days == 1 else "Za " + _plural(days, "den", "dny", "dní")
-                scene["note"] = f"{when} {event['title']}"
+                when = "tomorrow" if days == 1 else f"in {days} days"
+                scene["note"] = f"{event['title']} {when}"
             elif event["kind"] == "birthday":
-                scene.update(party="birthday", note="Všechno nejlepší!")
+                scene.update(party="birthday", note="Happy birthday!")
             elif event["kind"] == "anniversary":
                 scene.update(party="anniversary", note=together(date.fromisoformat(event["date"]), today))
             else:
-                scene["note"] = f"Dnes {event['title']}"
+                scene["note"] = f"{event['title']} today"
         demo = self.demo
         if demo and time.monotonic() < demo[1]:
             scene.update(demo[0])
@@ -331,6 +331,6 @@ class Weather:
                 self.refresh()
                 wait = self.EVERY
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                print(f"Počasí se nepodařilo načíst: {exc}", flush=True)
+                print(f"Could not load the weather: {exc}", flush=True)
                 wait = 120
             stop.wait(wait)

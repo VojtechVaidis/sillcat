@@ -1,12 +1,12 @@
-# Okénko
+# Sillcat
 
 Custom firmware that turns a small ESP8266 weather clock (sold as "SD PRO" or "Smart Weather Clock")
 into a window with a pixel cat. You send messages and drawings to it from your phone.
 
-![The display with the pixel cat](media/okenko.gif)
+![The display with the pixel cat](media/sillcat.gif)
 
 The device is a 3D model, but the picture on its screen comes from the real drawing code of the firmware
-([sharper video](media/okenko.mp4)).
+([sharper video](media/sillcat.mp4)).
 
 ![Four colours of the case](media/colours.png)
 
@@ -19,7 +19,7 @@ The device is a 3D model, but the picture on its screen comes from the real draw
 - The cat sleeps, walks, plays with yarn, watches a bird and hunts a spider ("troll mode").
 - Updates itself over Wi-Fi. A demo mode plays all the scenes.
 
-The texts on the display and in the app are in Czech.
+Messages may use English and Czech letters. The time zone is Central European, change it in `server/planner.py` and `firmware/src/net.cpp`.
 
 ## Parts
 
@@ -29,7 +29,7 @@ The texts on the display and in the app are in Czech.
 | `server/` | Python server without dependencies: web app, messages, planner, weather, firmware updates |
 | `android/` | Small Android app and a home screen widget |
 | `tools/` | `scene.json` holds all sprites and colours, `sim/` runs the drawing code on a computer |
-| `media/` | 3D model and film (Blender), `okenko-shell.stl` is the shell without a lid |
+| `media/` | 3D model and film (Blender), `sillcat-shell.stl` is the shell without a lid |
 
 ## Hardware
 
@@ -44,7 +44,7 @@ They are set in `firmware/platformio.ini`.
    - Port 8788 is the web app. **It has no login, so keep it in a private network** such as a tailnet.
    - Port 8789 is for the display. It needs HTTPS with a Let's Encrypt certificate, for example Tailscale Funnel.
 3. Firmware: copy `firmware/include/secrets.example.h` to `secrets.h`, fill in the server and the same key.
-4. `make release FW_NAME=okno-1` runs the tests and builds `firmware/.pio/build/displej/firmware.bin`.
+4. `make release FW_NAME=clock-1` runs the tests and builds `firmware/.pio/build/display/firmware.bin`.
 5. The stock updater has too little space for the full firmware. Upload the result of `make loader` first,
    renamed so that it starts with `SDP`, then the full firmware from the loader.
 

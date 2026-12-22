@@ -48,15 +48,15 @@ def _write_atomic(path: Path, data: bytes) -> None:
         raise
 
 
-def clean_text(text, limit: int = MAX_TEXT, name: str = "Vzkaz") -> str:
+def clean_text(text, limit: int = MAX_TEXT, name: str = "The message") -> str:
     if not isinstance(text, str):
-        raise ValueError(f"{name} musí být text.")
+        raise ValueError(f"{name} must be text.")
     text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").strip()
     if not 1 <= len(text) <= limit:
-        raise ValueError(f"{name} musí mít 1 až {limit} znaků.")
+        raise ValueError(f"{name} must have 1 to {limit} characters.")
     for ch in text:
         if ch not in ALLOWED:
-            raise ValueError(f"{name} obsahuje nepodporovaný znak „{ch}“.")
+            raise ValueError(f'{name} contains an unsupported character "{ch}".')
     return text
 
 
@@ -92,11 +92,11 @@ class Messages:
                 self.troll = raw["troll"]
                 self.cleared = raw["cleared"]
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-                raise ValueError(f"Poškozený messages.json: {exc}") from exc
+                raise ValueError(f"Damaged messages.json: {exc}") from exc
 
     def _validate(self, raw) -> None:
         if not isinstance(raw, dict):
-            raise ValueError("kořen")
+            raise ValueError("root")
         messages = raw.get("messages")
         next_id = raw.get("next_id")
         if not isinstance(messages, list):
@@ -104,7 +104,7 @@ class Messages:
         ids = set()
         for message in messages:
             if not isinstance(message, dict):
-                raise ValueError("záznam")
+                raise ValueError("record")
             message_id = message.get("id")
             if not _is_int(message_id) or message_id < 1 or message_id in ids:
                 raise ValueError("id")
@@ -204,15 +204,15 @@ class Messages:
     @staticmethod
     def _check_minutes(minutes) -> None:
         if not _is_int(minutes) or minutes not in MINUTES:
-            raise ValueError("Neplatná doba zobrazení.")
+            raise ValueError("Invalid display time.")
 
     @classmethod
     def check_text(cls, text, art, background, minutes):
         cls._check_minutes(minutes)
         if background not in BACKGROUNDS:
-            raise ValueError("Neznámé pozadí.")
+            raise ValueError("Unknown background.")
         if art not in ART:
-            raise ValueError("Neznámý obrázek.")
+            raise ValueError("Unknown picture.")
         return clean_text(text), art, background, minutes
 
     def add_text(self, text: str, art: str = ART[0], now: bool = False,
@@ -238,10 +238,10 @@ class Messages:
     def add_drawing(self, data: bytes, now: bool = False, minutes: int = DEFAULT_MINUTES) -> dict:
         self._check_minutes(minutes)
         if not isinstance(data, (bytes, bytearray)):
-            raise ValueError("Neplatná kresba.")
+            raise ValueError("Invalid drawing.")
         data = bytes(data)
         if len(data) != DRAWING_BYTES:
-            raise ValueError(f"Kresba musí mít přesně {DRAWING_BYTES} bajtů.")
+            raise ValueError(f"The drawing must have exactly {DRAWING_BYTES} bytes.")
         with self.lock:
             message_id = self._next_id
             path = self._draw_path(message_id)
@@ -272,19 +272,19 @@ class Messages:
         with self.lock:
             message = self._find(message_id)
             if message is None or message["kind"] != "draw":
-                raise UnknownMessage("Kresba neexistuje.")
+                raise UnknownMessage("The drawing does not exist.")
             try:
                 return self._draw_path(message_id).read_bytes()
             except FileNotFoundError as exc:
-                raise UnknownMessage("Kresba neexistuje.") from exc
+                raise UnknownMessage("The drawing does not exist.") from exc
 
     def delete(self, message_id: int) -> None:
         with self.lock:
             message = self._find(message_id)
             if message is None:
-                raise UnknownMessage("Vzkaz neexistuje.")
+                raise UnknownMessage("The message does not exist.")
             if message["shown"] is not None:
-                raise AlreadyShown("Zobrazený vzkaz nejde smazat.")
+                raise AlreadyShown("A shown message cannot be deleted.")
             messages = [m for m in self._messages if m["id"] != message_id]
             self._commit(messages, self._next_id, [])
             if message["kind"] == "draw":

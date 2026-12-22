@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include <time.h>
 #include "messages.h"
-#include "okno.h"
+#include "sillcat.h"
 #include "scene_data.h"
 #include "screen.h"
 

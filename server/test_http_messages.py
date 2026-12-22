@@ -33,15 +33,15 @@ class FakeMessages:
     def add_text(self, text: str, art="sit", now=False, background="hearts", minutes=60) -> dict:
         self._check()
         if not isinstance(text, str) or not text.strip():
-            raise ValueError("Vzkaz je prázdný.")
+            raise ValueError("The message is empty.")
         if len(text) > 120:
-            raise ValueError("Vzkaz je moc dlouhý.")
+            raise ValueError("The message is too long.")
         return self._add("text", text, None, art, now, background, minutes)
 
     def add_drawing(self, data: bytes, now=False, minutes=60) -> dict:
         self._check()
         if len(data) != DRAWING_BYTES:
-            raise ValueError("Kresba musí mít přesně 28 800 bajtů.")
+            raise ValueError("The drawing must have exactly 28,800 bytes.")
         return self._add("draw", None, bytes(data), None, now, None, minutes)
 
     def _add(self, kind, text, drawing, art, now, background, minutes):
@@ -67,16 +67,16 @@ class FakeMessages:
     def drawing(self, message_id: int) -> bytes:
         self._check()
         if message_id not in self.drawings:
-            raise UnknownMessage("Kresba neexistuje.")
+            raise UnknownMessage("The drawing does not exist.")
         return self.drawings[message_id]
 
     def delete(self, message_id: int) -> None:
         self._check()
         record = self.items.get(message_id)
         if record is None:
-            raise UnknownMessage("Vzkaz neexistuje.")
+            raise UnknownMessage("The message does not exist.")
         if record["shown"] is not None:
-            raise AlreadyShown("Zobrazený vzkaz nelze smazat.")
+            raise AlreadyShown("A shown message cannot be deleted.")
         del self.items[message_id]
         self.drawings.pop(message_id, None)
 
@@ -106,7 +106,7 @@ class FakeMessages:
         self._check()
         record = self.items.get(message_id)
         if record is None:
-            raise UnknownMessage("Vzkaz neexistuje.")
+            raise UnknownMessage("The message does not exist.")
         if record["shown"] is None:
             record["shown"] = app._now()
 
@@ -164,7 +164,7 @@ class HttpMessagesTests(unittest.TestCase):
     def priv(self, method, path, body=None, headers=None, csrf=True):
         hdrs = {}
         if csrf:
-            hdrs["X-Displej"] = "1"
+            hdrs["X-Display"] = "1"
         if headers:
             hdrs.update(headers)
         return self.request(self.private, method, path, body=body, headers=hdrs)
@@ -332,14 +332,14 @@ class HttpMessagesTests(unittest.TestCase):
         ]
         for method, path, body in cases:
             status, _, response = self.priv(
-                method, path, body=body, headers={"X-Displej": ""}, csrf=False
+                method, path, body=body, headers={"X-Display": ""}, csrf=False
             )
             self.assertEqual(status, 403, (method, path))
             self.assertIn("error", json.loads(response))
             status, _, _ = self.priv(method, path, body=body, csrf=False)
             self.assertEqual(status, 403, (method, path))
             status, _, _ = self.priv(
-                method, path, body=body, headers={"X-Displej": "0"}, csrf=False
+                method, path, body=body, headers={"X-Display": "0"}, csrf=False
             )
             self.assertEqual(status, 403, (method, path))
         self.assertEqual(self.fake.list(), [])
@@ -369,7 +369,7 @@ class HttpMessagesTests(unittest.TestCase):
     def test_device_seen_and_stats(self):
         self.fake.add_text("ahoj")
         with mock.patch.object(app, "_now", return_value="2026-01-01T10:00:00Z"):
-            self.store.seen("hodiny-1", 0)
+            self.store.seen("clock-1", 0)
         raw_stats = "hs=1\trq=2 " + "x" * 100
         with mock.patch.object(app, "_now", return_value="2026-01-01T10:05:00Z"):
             status, _, _ = self.pub("GET", "/msg", headers={"X-Stats": raw_stats})
@@ -391,9 +391,9 @@ class HttpMessagesTests(unittest.TestCase):
 
     def test_error_mapping(self):
         cases = [
-            (ValueError("špatně"), 400),
-            (UnknownMessage("neznámý"), 404),
-            (AlreadyShown("už zobrazeno"), 409),
+            (ValueError("wrong"), 400),
+            (UnknownMessage("unknown"), 404),
+            (AlreadyShown("already shown"), 409),
             (OSError("disk full"), 500),
         ]
         for exc, expected_status in cases:
@@ -442,7 +442,7 @@ class HttpMessagesTests(unittest.TestCase):
         season.start()
         self.addCleanup(season.stop)
         today = datetime.now(ZONE).date()
-        item = {"title": "Vídeň", "date": (today + timedelta(days=5)).isoformat(), "repeat": "none",
+        item = {"title": "Vienna", "date": (today + timedelta(days=5)).isoformat(), "repeat": "none",
                 "kind": "trip", "ahead": 30}
         self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"], "0;;0;0;")
         self.assertEqual(send("POST", "/api/events", item, csrf=False)[0], 403)
@@ -450,8 +450,8 @@ class HttpMessagesTests(unittest.TestCase):
         status, _, body = send("POST", "/api/events", item)
         self.assertEqual(status, 201)
         listing = json.loads(self.priv("GET", "/api/messages")[2])
-        self.assertEqual((listing["events"][0]["days"], listing["scene"]["note"]), (5, "Za 5 dní Vídeň"))
-        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"].encode("latin-1").decode("utf-8"), "0;;0;1;Za 5 dní Vídeň")
+        self.assertEqual((listing["events"][0]["days"], listing["scene"]["note"]), (5, "Vienna in 5 days"))
+        self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"].encode("latin-1").decode("utf-8"), "0;;0;1;Vienna in 5 days")
         path = f"/api/events/{json.loads(body)['id']}"
         self.assertEqual(self.priv("DELETE", path, csrf=False)[0], 403)
         self.assertEqual(self.priv("DELETE", path)[0], 204)
@@ -464,7 +464,7 @@ class HttpMessagesTests(unittest.TestCase):
         self.assertEqual(self.pub("GET", "/msg")[1]["x-scene"], "3;12;0;0;")
         self.assertEqual(self.priv("PUT", "/api/demo/nic")[0], 400)
 
-        plan = {"text": "Dobré ráno", "art": "sit", "background": "hearts", "minutes": 30, "daily": True,
+        plan = {"text": "Good morning", "art": "sit", "background": "hearts", "minutes": 30, "daily": True,
                 "start": (datetime.now(ZONE) + timedelta(hours=5)).strftime("%Y-%m-%dT%H:%M")}
         self.assertEqual(send("POST", "/api/plans", plan)[0], 201)
         self.assertEqual(send("POST", "/api/plans", {**plan, "minutes": 0})[0], 400)
@@ -475,14 +475,14 @@ class HttpMessagesTests(unittest.TestCase):
         assets = Path(self.tmp.name) / "assets"
         assets.mkdir()
         expected = {
-            "/okno": ("okno.html", "text/html"),
+            "/sillcat": ("sillcat.html", "text/html"),
             "/scene.js": ("scene.js", "javascript"),
-            "/okno-window.js": ("okno-window.js", "javascript"),
-            "/okno-draw.js": ("okno-draw.js", "javascript"),
+            "/sillcat-window.js": ("sillcat-window.js", "javascript"),
+            "/sillcat-draw.js": ("sillcat-draw.js", "javascript"),
             "/icon.png": ("icon.png", "image/png"),
             "/widget": ("widget.html", "text/html"),
-            "/okno.json": ("okno.json", "application/json"),
-            "/okno.apk": ("okno.apk", "application/vnd.android.package-archive"),
+            "/sillcat.json": ("sillcat.json", "application/json"),
+            "/sillcat.apk": ("sillcat.apk", "application/vnd.android.package-archive"),
         }
         for path, (name, _) in expected.items():
             (assets / name).write_bytes(b"obsah " + path.encode())
@@ -499,14 +499,14 @@ class HttpMessagesTests(unittest.TestCase):
             self.assertIn("manifest", headers["content-type"])
             self.assertEqual(headers["cache-control"], "no-cache")
             manifest = json.loads(body)
-            self.assertEqual(manifest["name"], "Okénko")
-            self.assertEqual(manifest["short_name"], "Okénko")
-            self.assertEqual(manifest["start_url"], "/okno")
+            self.assertEqual(manifest["name"], "Sillcat")
+            self.assertEqual(manifest["short_name"], "Sillcat")
+            self.assertEqual(manifest["start_url"], "/sillcat")
             self.assertEqual(manifest["scope"], "/")
             self.assertEqual(manifest["display"], "standalone")
             self.assertEqual(manifest["background_color"], "#14121f")
             self.assertEqual(manifest["theme_color"], "#14121f")
-            self.assertEqual(manifest["lang"], "cs")
+            self.assertEqual(manifest["lang"], "en")
             self.assertEqual(len(manifest["icons"]), 1)
             self.assertEqual(manifest["icons"][0]["src"], "/icon.png")
             self.assertEqual(manifest["icons"][0]["sizes"], "512x512")
@@ -518,14 +518,14 @@ class HttpMessagesTests(unittest.TestCase):
 
     def test_app_files_not_public(self):
         paths = [
-            "/okno",
+            "/sillcat",
             "/scene.js",
-            "/okno-window.js",
-            "/okno-draw.js",
+            "/sillcat-window.js",
+            "/sillcat-draw.js",
             "/icon.png",
             "/widget",
-            "/okno.json",
-            "/okno.apk",
+            "/sillcat.json",
+            "/sillcat.apk",
             "/manifest.webmanifest",
         ]
         for path in paths:
@@ -535,11 +535,11 @@ class HttpMessagesTests(unittest.TestCase):
     def test_main_exits_on_corrupt_messages(self):
         env = {"DEVICE_KEY": KEY, "DATA_DIR": self.tmp.name}
         with mock.patch.dict(os.environ, env, clear=False):
-            with mock.patch.object(app, "Messages", side_effect=ValueError("poškozeno")):
+            with mock.patch.object(app, "Messages", side_effect=ValueError("damaged")):
                 self.assertEqual(app.main(), 1)
 
     def test_picture_and_night_over_http(self):
-        self.priv("POST", "/api/messages", body='{"text":"ráno"}'.encode())
+        self.priv("POST", "/api/messages", body='{"text":"morning"}'.encode())
         self.assertEqual(self.pub("GET", "/msg", headers={"X-Device-Key": KEY, "X-Night": "1"})[0], 204)
         self.priv("POST", "/api/messages", body='{"text":"hned","art":"heart","now":true,"background":"night","minutes":180}'.encode())
         status, headers, body = self.pub("GET", "/msg", headers={"X-Device-Key": KEY, "X-Night": "1"})

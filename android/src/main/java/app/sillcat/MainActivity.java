@@ -1,4 +1,4 @@
-package app.okenko;
+package app.sillcat;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -23,7 +23,7 @@ import android.widget.TextView;
 import android.content.res.Configuration;
 import android.view.Gravity;
 
-/** Shows the /okno page, so changes on the server appear without a new app. */
+/** Shows the /sillcat page, so changes on the server appear without a new app. */
 public class MainActivity extends Activity {
     static volatile boolean visible;
 
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
 
     private void load() {
         failed = false;
-        web.loadUrl(BuildConfig.SERVER + "/okno");
+        web.loadUrl(BuildConfig.SERVER + "/sillcat");
     }
 
     private View offlineView() {
@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         TextView text = new TextView(this);
-        text.setText("Server není dostupný.\nZapni Tailscale a zkus to znovu.");
+        text.setText("The server is not available.\nTurn on Tailscale and try again.");
         text.setTextSize(18);
         text.setGravity(Gravity.CENTER);
         Button retry = new Button(this);
@@ -107,11 +107,11 @@ public class MainActivity extends Activity {
         }
         getPreferences(MODE_PRIVATE).edit().putBoolean("asked", true).apply();
         new AlertDialog.Builder(this)
-                .setTitle("Automatické aktualizace")
-                .setMessage("Povol Okénku instalovat aplikace, aby se samo aktualizovalo z tvého serveru.")
+                .setTitle("Automatic updates")
+                .setMessage("Allow Sillcat to install apps, so that it can update itself from your server.")
                 .setPositiveButton("Povolit", (d, w) -> startActivity(new Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))))
-                .setNegativeButton("Teď ne", null)
+                .setNegativeButton("Not now", null)
                 .show();
     }
 

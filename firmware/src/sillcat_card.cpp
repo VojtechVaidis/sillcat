@@ -1,4 +1,4 @@
-#include "okno.h"
+#include "sillcat.h"
 #include <Arduino.h>
 #include <LittleFS.h>
 #include <time.h>
@@ -7,7 +7,7 @@
 #include "cat_logic.h"
 #include "fonts.h"
 #include "messages.h"
-#include "okno_paint.h"
+#include "sillcat_paint.h"
 
 namespace {
 
@@ -22,7 +22,7 @@ constexpr uint32_t INTRO_MS = 3000;
 constexpr uint8_t BACKGROUND_NOW = 5;  // after the hearts and the four phases
 constexpr int16_t BAND_H = SCREEN / 4;
 
-const char MISSING_TEXT[] = "Vzkaz se nepodařilo načíst";
+const char MISSING_TEXT[] = "The message could not be loaded";
 
 enum class State : uint8_t { Idle, Intro, Text, Drawing };
 State state = State::Idle;

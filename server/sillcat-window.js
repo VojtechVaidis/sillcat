@@ -3,7 +3,8 @@
 
   const W = 240;
   const FONT = '"Barlow","Trebuchet MS",system-ui,sans-serif';
-  const WEEKDAYS = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   function font(size) {
     return "700 " + size + "px " + FONT;
@@ -288,7 +289,7 @@
 
   const SHOWS = { bird: 10000, yarn: 6500, star: 900, tail: 3600, lick: 4000, stretch: 2500, catch: 5000, scare: 4500 };
 
-  // One small show of the cat that sits at x 30, like play in okno_window.cpp. False = the cat does not play now.
+  // One small show of the cat that sits at x 30, like play in sillcat_window.cpp. False = the cat does not play now.
   function play(c, scene, ms, since, cold) {
     const length = SHOWS[scene.party], S = window.SCENE.sprites;
     if (!length) return false;
@@ -466,7 +467,7 @@
       const time = t.getHours() + ":" + String(t.getMinutes()).padStart(2, "0");
       text(c, time, 120, 45, 62, ph.text);
     }
-    const date = WEEKDAYS[t.getDay()] + " " + t.getDate() + ". " + (t.getMonth() + 1) + ".";
+    const date = WEEKDAYS[t.getDay()] + " " + t.getDate() + " " + MONTHS[t.getMonth()];
     text(c, date, 120, 86, 20, ph.text);
 
     if (scene.temp !== null) text(c, scene.temp + "°", 24, 14, 16, ph.text);
@@ -563,7 +564,7 @@
     return lines;
   }
 
-  // Same layout as okno_card.cpp. Returns false when no room is left for the picture.
+  // Same layout as sillcat_card.cpp. Returns false when no room is left for the picture.
   // opts: now, scene. The background "now" is the sky of this moment.
   function drawText(canvas, value, artIndex, background, opts) {
     const c = canvas.getContext("2d");
@@ -689,7 +690,7 @@
     return { message: message, heart: heart };
   }
 
-  window.OknoWindow = {
+  window.SillcatWindow = {
     current: current,
     drawSpider: drawSpider,
     phaseAt: phaseAt,

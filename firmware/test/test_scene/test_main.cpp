@@ -7,10 +7,10 @@ void tearDown(void) {}
 
 void test_parse(void) {
   SceneState s{};
-  TEST_ASSERT_TRUE(parseScene("4;-3;0;1;Za 12 dní Vídeň", s));
+  TEST_ASSERT_TRUE(parseScene("4;-3;0;1;Vienna in 12 days", s));
   TEST_ASSERT_TRUE(s.weather == Weather::Snow && s.party == Party::None && s.trip && s.hasTemp);
   TEST_ASSERT_EQUAL_INT(-3, s.temp);
-  TEST_ASSERT_EQUAL_STRING("Za 12 dní Vídeň", s.note);
+  TEST_ASSERT_EQUAL_STRING("Vienna in 12 days", s.note);
   TEST_ASSERT_TRUE(isFreezing(s));
   TEST_ASSERT_TRUE(parseScene("0;;2;0;", s));
   TEST_ASSERT_FALSE(s.hasTemp || isFreezing(s) || s.trip);
