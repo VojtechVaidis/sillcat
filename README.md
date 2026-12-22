@@ -5,7 +5,10 @@ into a window with a pixel cat. You send messages and drawings to it from your p
 
 ![The display with the pixel cat](media/sillcat.gif)
 
-The device is a 3D model, but the picture on its screen comes from the real drawing code of the firmware.
+The device is a 3D model, but the picture on its screen comes from the real drawing code of the firmware
+([sharper video](media/sillcat.mp4)).
+
+![Four colours of the case](media/colours.png)
 
 ## What it does
 
@@ -26,7 +29,7 @@ Messages may use English and Czech letters. The time zone is Central European, c
 | `server/` | Python server without dependencies: web app, messages, planner, weather, firmware updates |
 | `android/` | Small Android app and a home screen widget |
 | `tools/` | `scene.json` holds all sprites and colours, `sim/` runs the drawing code on a computer |
-| `media/` | 3D model and film (Blender), `sillcat-shell.stl` is the shell without a lid |
+| `media/` | 3D model and film (Blender), `sillcat-shell.stl` is the outer shape of the case, made from photos and not a printable replacement |
 
 ## Hardware
 

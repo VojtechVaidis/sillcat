@@ -31,7 +31,7 @@ ON_FRONT = Matrix.Translation(FRONT) @ Matrix.Rotation(math.pi / 2 - LEAN, 4, "X
 COLOURS = {  # base colour, metallic, roughness
     "orange": ((0.95, 0.40, 0.008), 0, 0.36),
     "white": ((0.80, 0.79, 0.74), 0, 0.40),
-    "silver": ((0.86, 0.87, 0.89), 1, 0.13),
+    "silver": ((0.86, 0.87, 0.89), 1, 0.30),
     "black": ((0.018, 0.018, 0.020), 0, 0.42),
 }
 
@@ -192,7 +192,7 @@ def softbox(place, target, size, power, colour=(1, 1, 1)):
     obj.rotation_euler = (Vector(target) - Vector(place)).to_track_quat("-Z", "Y").to_euler()
 
 
-def studio(width, height, samples):
+def studio(width, height, samples, side=9):
     scene = bpy.context.scene
     world = bpy.data.worlds.new("world")
     scene.world = world
@@ -201,7 +201,7 @@ def studio(width, height, samples):
     bpy.ops.mesh.primitive_plane_add(size=4000)
     bpy.context.object.data.materials.append(material("table", (0.010, 0.009, 0.012), roughness=0.16))
     softbox((-7, -6, 9), (0, 0, 2), (5, 5), 1500, (1, 0.96, 0.90))
-    softbox((9, -1, 5), (0, 0, 2), (3, 7), 700, (0.86, 0.92, 1))
+    softbox((side, -1, 5), (0, 0, 2), (3, 7), 700, (0.86, 0.92, 1))
     softbox((1, 9, 8), (0, 0, 2), (8, 3), 240)
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     bpy.context.collection.objects.link(camera)
@@ -260,16 +260,17 @@ def main(args):
         bpy.ops.wm.stl_export(filepath=str(Path(args[1]).resolve()))
         return
     if what == "colours":
-        scene, camera = studio(1600, 720, 160)
+        scene, camera = studio(1600, 600, 64, side=18)
+        softbox((-5, -34, 3), (0, 0, 2), (26, 16), 3500)  # something for the metal to reflect
         body = None
         # colour, frame of the film on its screen
-        for i, (colour, frame) in enumerate((("white", 150), ("orange", 300), ("silver", 312), ("black", 250))):
+        for i, (colour, frame) in enumerate((("white", 150), ("orange", 300), ("silver", 100), ("black", 250))):
             root, picture, body = device(colour, colour, body)
             show(picture, frame)
             x = (i - 1.5) * 4.9
             root.location = (x, abs(i - 1.5) * -0.5, 0)
             root.rotation_euler = (0, 0, math.radians(16 - i * 2))
-        aim(camera, (0, -31, 8.5), (0, 0, 1.75))
+        aim(camera, (0, -49, 13), (0, 0, 1.75))
         render(scene, Path(args[1]).resolve())
         return
     scene, camera = studio(800, 600, 20)
