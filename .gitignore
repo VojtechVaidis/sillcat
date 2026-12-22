@@ -1,0 +1,16 @@
+.venv/
+.pio/
+__pycache__/
+*.bin
+firmware/include/secrets.h
+server/.env
+server/okno.apk
+server/okno.json
+android/.gradle/
+android/build/
+android/okno.jks
+android/okno.password
+android/src/main/res/drawable-nodpi/icon.png
+server/data/
+.DS_Store
+media/build/

@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' version '9.3.1' }
+
+// Run through `make apk`, which passes the server address and the build number.
+def serverUrl = providers.gradleProperty('serverUrl').get()
+def build = providers.gradleProperty('buildNumber').get().toInteger()
+
+android {
+    namespace = 'app.okenko'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'app.okenko'
+        minSdk = 35
+        targetSdk = 36
+        versionCode = build
+        versionName = build.toString()
+        buildConfigField 'String', 'SERVER', "\"$serverUrl\""
+    }
+    buildFeatures { buildConfig = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            storeFile = file('okno.jks')
+            storePassword = file('okno.password').text.trim()
+            keyAlias = 'okno'
+            keyPassword = storePassword
+        }
+    }
+    buildTypes { release { signingConfig = signingConfigs.release } }
+}

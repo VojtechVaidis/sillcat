@@ -1,0 +1,17 @@
+services:
+  displej:
+    build: .
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8788:8788"
+      - "127.0.0.1:8789:8789"
+    volumes:
+      - data:/data
+    environment:
+      DATA_DIR: /data
+      WEATHER_PLACE: "50.08,14.43"  # latitude,longitude for the weather, a town is enough
+    env_file: .env
+
+volumes:
+  data:

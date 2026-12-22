@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The square inside keeps the shape of the display whatever the size of the widget. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <FrameLayout
+        android:id="@android:id/background"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:layout_gravity="center"
+        android:background="@drawable/widget_shape"
+        android:clipToOutline="true">
+        <ImageView
+            android:id="@+id/picture"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/widget_description"
+            android:scaleType="fitCenter" />
+        <TextClock
+            android:id="@+id/clock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:format12Hour="H:mm"
+            android:format24Hour="H:mm"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textStyle="bold"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="#14121f"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="@string/loading"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
+    </FrameLayout>
+</FrameLayout>

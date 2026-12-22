@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Okénko</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#fff6ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2e1a45" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Okénko">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg1: #fff6ec;
+  --bg2: #ffe9f0;
+  --bg3: #f4e8ff;
+  --ink: #2e1a45;
+  --muted: #745682;
+  --card: #fffcf8;
+  --card-2: #fff2e8;
+  --field: #ffffff;
+  --line: rgba(46, 26, 69, .14);
+  --pink: #e8628a;
+  --coral: #ff9470;
+  --peach: #ffc371;
+  --plum: #2e1a45;
+  --accent: linear-gradient(135deg, #e8628a, #ff9470);
+  --on-accent: #2e1a45;
+  --focus: #2e1a45;
+  --err: #b0254f;
+  --ok-ink: #1c7a4a;
+  --shown-bg: rgba(47, 168, 102, .15);
+  --wait-ink: #7c4a00;
+  --wait-bg: rgba(255, 195, 113, .38);
+  --h1: #c23a68;
+  --h2: #d9583f;
+  --h3: #c98a1e;
+  --dot-online: #2fa866;
+  --dot-offline: #e08a2e;
+  --dot-never: #9a8aa6;
+  --shadow: 0 10px 30px rgba(120, 52, 92, .14), 0 2px 6px rgba(120, 52, 92, .08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1: #2e1a45;
+    --bg2: #24143a;
+    --bg3: #171029;
+    --ink: #fff4ec;
+    --muted: #cbb4dc;
+    --card: #3a2356;
+    --card-2: #452b66;
+    --field: #2a173f;
+    --line: rgba(255, 255, 255, .16);
+    --pink: #ff7fa4;
+    --coral: #ff9470;
+    --peach: #ffc371;
+    --accent: linear-gradient(135deg, #ff7fa4, #ff9470);
+    --focus: #ffc371;
+    --err: #ff9ab5;
+    --ok-ink: #8ff0ba;
+    --shown-bg: rgba(122, 229, 130, .16);
+    --wait-ink: #ffd48f;
+    --wait-bg: rgba(255, 195, 113, .22);
+    --h1: #ff7fa4;
+    --h2: #ff9470;
+    --h3: #ffc371;
+    --dot-online: #6fe0a1;
+    --dot-offline: #ffc371;
+    --dot-never: #a897b8;
+    --shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  background:
+    radial-gradient(120% 55% at 100% 0%, rgba(232, 98, 138, .2), transparent 60%),
+    radial-gradient(100% 45% at 0% 28%, rgba(255, 195, 113, .24), transparent 55%),
+    linear-gradient(170deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+h1 {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: clamp(28px, 8.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: var(--pink);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  h1 {
+    background: linear-gradient(100deg, var(--h1), var(--h2) 55%, var(--h3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+button, textarea { font: inherit; }
+button:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Live window */
+.live {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.live-canvas {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1 / 1;
+  display: block;
+  border-radius: 22px;
+  image-rendering: pixelated;
+  background: linear-gradient(160deg, #3b2a78, #e8628a 70%, #ff9470);
+  box-shadow: 0 0 0 4px rgba(232, 98, 138, .18), var(--shadow);
+}
+.status {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--dot-never);
+  box-shadow: 0 0 0 4px rgba(154, 138, 166, .18);
+}
+.dot[data-state="online"] { background: var(--dot-online); box-shadow: 0 0 0 4px rgba(47, 168, 102, .2); }
+.dot[data-state="offline"] { background: var(--dot-offline); box-shadow: 0 0 0 4px rgba(224, 138, 46, .2); }
+.dot[data-state="never"] { background: var(--dot-never); box-shadow: 0 0 0 4px rgba(154, 138, 166, .18); }
+.conn-error {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--err);
+}
+
+/* Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.tab {
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px rgba(232, 98, 138, .3);
+}
+
+/* Cards and controls */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.field-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+textarea {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
+}
+textarea::placeholder { color: var(--muted); opacity: .8; }
+.counter-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.counter {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.counter.over { color: var(--err); }
+.error {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--err);
+}
+.error:empty { display: none; }
+.preview-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.preview {
+  width: 132px;
+  height: 132px;
+  display: block;
+  border-radius: 16px;
+  image-rendering: pixelated;
+  background: #ff8aa9;
+  box-shadow: 0 6px 16px rgba(232, 98, 138, .22);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .08s ease, opacity .15s ease, background .15s ease;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 16px rgba(232, 98, 138, .3);
+}
+.btn-secondary {
+  background: var(--card-2);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--err);
+  border-color: rgba(232, 98, 138, .35);
+}
+.btn-block { width: 100%; margin-top: 12px; }
+.btn-small { min-height: 44px; padding: 6px 12px; font-size: 14px; margin-left: auto; }
+.arts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; border: 0; }
+.arts legend { padding: 12px 0 6px; }
+.art { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border: 2px solid var(--line); border-radius: 14px; background: var(--card-2); font-size: 14px; font-weight: 600; cursor: pointer; }
+#backgrounds canvas { border-radius: 10px; }
+.art canvas { width: 56px; height: 56px; image-rendering: pixelated; }
+.art input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.art:has(:checked) { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink); }
+.art:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.art-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+.now { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font-weight: 600; cursor: pointer; }
+.now input { width: 24px; height: 24px; accent-color: var(--pink); }
+.until-time { width: 100%; min-height: 56px; padding: 8px 12px; text-align: center; font-variant-numeric: tabular-nums; border: 2px solid var(--line); border-radius: 14px; background: var(--field); color: var(--ink); font: inherit; font-size: 28px; font-weight: 700; }
+label[for="untilText"], label[for="untilDraw"] { display: block; margin-top: 14px; }
+.until { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.chips .btn { padding: 8px 14px; font-size: 15px; overflow-wrap: anywhere; }
+.when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
+.when legend { padding: 0 0 6px; }
+.when .art { min-height: 44px; justify-content: center; font-size: 16px; }
+.field { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--field); color: var(--ink); font: inherit; font-size: 16px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin: 0 0 12px; }
+.fields > div { min-width: 0; }
+.fields .wide { grid-column: 1 / -1; }
+.ok { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--ok-ink); }
+.ok:empty { display: none; }
+/* Always in sight, the buttons above are more than a screen high. */
+#calendarError:not(:empty), #calendarOk:not(:empty) { position: sticky; bottom: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+#panelCalendar h2 { margin: 22px 0 10px; }
+#panelCalendar h2:first-child { margin-top: 0; }
+.night-hint {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px dashed rgba(232, 98, 138, .4);
+  background: rgba(255, 195, 113, .18);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Drawing */
+.draw-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  touch-action: none;
+  border-radius: 20px;
+  border: 3px solid var(--line);
+  image-rendering: pixelated;
+  background: #14121f;
+  cursor: crosshair;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.swatch {
+  aspect-ratio: 1 / 1;
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 14px;
+  border: 2px solid rgba(46, 26, 69, .22);
+  background: var(--sw, #14121f);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .08s ease, box-shadow .12s ease;
+}
+.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--pink);
+  transform: scale(1.04);
+}
+.swatch[aria-pressed="true"]::after {
+  content: "✓";
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--check, #ffffff);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.size-btn {
+  padding: 10px 6px;
+}
+.size-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(232, 98, 138, .25);
+}
+.draw-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.draw-actions .btn { padding: 10px 6px; }
+
+/* History */
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hist-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.hist-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hist-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.thumb {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  image-rendering: pixelated;
+  background: #14121f;
+}
+.hist-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hist-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pill-wait { background: var(--wait-bg); color: var(--wait-ink); }
+.pill-shown { background: var(--shown-bg); color: var(--ok-ink); }
+.hist-error { margin: 0 0 10px; }
+.empty {
+  margin: 4px 0 0;
+  padding: 16px 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab, .btn, .swatch { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <h1>Okénko</h1>
+
+  <section class="live" aria-label="Živé okno">
+    <canvas id="liveCanvas" class="live-canvas" width="240" height="240" role="img" aria-label="Ukázka displeje"></canvas>
+    <p class="status" id="status" role="status">
+      <span class="dot" id="statusDot" data-state="never" aria-hidden="true"></span>
+      <span id="statusText">Displej se ještě neozval</span>
+    </p>
+    <label class="now"><input type="checkbox" id="troll" disabled> Troll mode: běhá pavouk</label>
+    <button type="button" class="btn btn-secondary" id="clearAll">Vše pryč, zpátky na hodiny</button>
+    <p class="ok" id="clearOk" role="status"></p>
+    <p class="conn-error" id="connError" role="status"></p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Co poslat" id="tablist">
+    <button type="button" class="tab" role="tab" id="tabText" aria-controls="panelText" aria-selected="true">Vzkaz</button>
+    <button type="button" class="tab" role="tab" id="tabDraw" aria-controls="panelDraw" aria-selected="false" tabindex="-1">Kresba</button>
+    <button type="button" class="tab" role="tab" id="tabCalendar" aria-controls="panelCalendar" aria-selected="false" tabindex="-1">Kalendář</button>
+  </div>
+
+  <section class="card" role="tabpanel" id="panelText" aria-labelledby="tabText">
+    <span class="field-label" id="quickLabel">Rychlý vzkaz, ťuknutím se hned pošle</span>
+    <div class="chips" id="quick" role="group" aria-labelledby="quickLabel"></div>
+    <div id="quickEdit" hidden>
+      <label class="field-label" for="quickLines">Každý vzkaz na svůj řádek, nejvýš 6.</label>
+      <textarea id="quickLines" rows="4"></textarea>
+      <button type="button" class="btn btn-secondary btn-block" id="quickSave">Uložit rychlé vzkazy</button>
+    </div>
+    <p class="error" id="quickError" role="status"></p>
+    <p class="ok" id="quickOk" role="status"></p>
+    <label class="field-label" for="msgText">Text vzkazu</label>
+    <textarea id="msgText" rows="4" placeholder="Napiš něco milého…" aria-describedby="charCount msgError"></textarea>
+    <div class="counter-row">
+      <span class="counter" id="charCount">0/120</span>
+    </div>
+    <p class="error" id="msgError" role="status"></p>
+    <fieldset class="arts" id="arts"><legend class="field-label">Obrázek</legend></fieldset>
+    <fieldset class="arts" id="backgrounds"><legend class="field-label">Pozadí</legend></fieldset>
+    <p class="art-note" id="artNote" role="status" hidden>Na obrázek u takhle dlouhého vzkazu nezbylo místo.</p>
+    <div class="preview-wrap">
+      <span class="field-label" id="previewLabel">Náhled</span>
+      <canvas id="previewCanvas" class="preview" width="240" height="240" role="img" aria-labelledby="previewLabel"></canvas>
+    </div>
+    <fieldset class="when"><legend class="field-label">Kdy</legend>
+      <label class="art"><input type="radio" name="when" id="whenNow" checked>Hned</label>
+      <label class="art"><input type="radio" name="when" id="whenPlan">Na čas</label>
+    </fieldset>
+    <div id="planFields" hidden>
+      <label class="field-label" for="planStart" style="margin-top:14px">Ukázat od</label>
+      <input type="datetime-local" id="planStart" class="field" required>
+      <label class="now"><input type="checkbox" id="planDaily"> Každý den ve stejný čas</label>
+    </div>
+    <label class="field-label" for="untilText">Zobrazit do</label>
+    <input type="time" id="untilText" class="until-time" required aria-describedby="untilTextNote">
+    <p class="until" id="untilTextNote" role="status"></p>
+    <label class="now" id="nowTextRow"><input type="checkbox" id="nowText"> Ukázat hned, i v noci</label>
+    <button type="button" class="btn btn-primary btn-block" id="sendText" disabled>Poslat</button>
+    <p class="night-hint" id="nightHintText" hidden>Poslat můžeš hned. Na displeji se to ukáže v 7:00.</p>
+    <p class="ok" id="textOk" role="status"></p>
+  </section>
+
+  <section class="card" role="tabpanel" id="panelDraw" aria-labelledby="tabDraw" hidden>
+    <canvas id="drawCanvas" class="draw-canvas" width="240" height="240" aria-label="Plátno na kreslení"></canvas>
+    <div class="swatches" id="swatches" role="group" aria-label="Barva">
+      <button type="button" class="swatch" data-color="0" aria-label="Barva 1" aria-pressed="true"></button>
+      <button type="button" class="swatch" data-color="1" aria-label="Barva 2" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="2" aria-label="Barva 3" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="3" aria-label="Barva 4" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="4" aria-label="Barva 5" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="5" aria-label="Barva 6" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="6" aria-label="Barva 7" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="7" aria-label="Barva 8" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="8" aria-label="Barva 9" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="9" aria-label="Barva 10" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="10" aria-label="Barva 11" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="11" aria-label="Barva 12" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="12" aria-label="Barva 13" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="13" aria-label="Barva 14" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="14" aria-label="Barva 15" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="15" aria-label="Barva 16" aria-pressed="false"></button>
+    </div>
+    <div class="sizes" id="sizes" role="group" aria-label="Tloušťka čáry">
+      <button type="button" class="btn btn-secondary size-btn" data-size="4" aria-pressed="false">4 px</button>
+      <button type="button" class="btn btn-secondary size-btn" data-size="8" aria-pressed="true">8 px</button>
+      <button type="button" class="btn btn-secondary size-btn" data-size="16" aria-pressed="false">16 px</button>
+    </div>
+    <p class="error" id="drawError" role="status"></p>
+    <label class="field-label" for="untilDraw">Zobrazit do</label>
+    <input type="time" id="untilDraw" class="until-time" required aria-describedby="untilDrawNote">
+    <p class="until" id="untilDrawNote" role="status"></p>
+    <label class="now"><input type="checkbox" id="nowDraw"> Ukázat hned, i v noci</label>
+    <div class="draw-actions">
+      <button type="button" class="btn btn-secondary" id="undoDraw">Zpět</button>
+      <button type="button" class="btn btn-secondary" id="clearDraw">Smazat</button>
+      <button type="button" class="btn btn-primary" id="sendDraw" disabled>Poslat</button>
+    </div>
+    <p class="night-hint" id="nightHintDraw" hidden>Poslat můžeš hned. Na displeji se to ukáže v 7:00.</p>
+  </section>
+
+  <section class="card" role="tabpanel" id="panelCalendar" aria-labelledby="tabCalendar" hidden>
+    <h2>Události</h2>
+    <ul class="history-list" id="eventList"></ul>
+    <p class="empty" id="eventEmpty">Zatím tu nic není.</p>
+    <h2>Přidat událost</h2>
+    <form id="eventForm">
+      <div class="fields">
+        <div class="wide"><label class="field-label" for="eventTitle">Název</label>
+          <input class="field" id="eventTitle" maxlength="20" required placeholder="Vídeň" autocomplete="off"></div>
+        <div><label class="field-label" for="eventKind">Co to je</label>
+          <select class="field" id="eventKind">
+            <option value="trip">Cesta</option><option value="birthday">Narozeniny</option>
+            <option value="anniversary">Výročí</option><option value="other">Něco jiného</option>
+          </select></div>
+        <div><label class="field-label" for="eventDate" id="eventDateLabel">Datum</label>
+          <input class="field" type="date" id="eventDate" required></div>
+        <div><label class="field-label" for="eventRepeat">Opakovat</label>
+          <select class="field" id="eventRepeat">
+            <option value="none">Ne</option><option value="month">Každý měsíc</option><option value="year">Každý rok</option>
+          </select></div>
+        <div><label class="field-label" for="eventAhead">Odpočet, dní předem</label>
+          <input class="field" type="number" id="eventAhead" min="0" max="366" value="30" inputmode="numeric" required></div>
+      </div>
+      <p class="art-note" id="eventNote"></p>
+      <button class="btn btn-primary btn-block" id="eventAdd">Přidat</button>
+    </form>
+    <h2>Naplánované vzkazy</h2>
+    <ul class="history-list" id="planList"></ul>
+    <p class="empty" id="planEmpty">Žádný. Přidáš ho v záložce Vzkaz, volba Na čas.</p>
+    <h2>Vyzkoušet na displeji</h2>
+    <button type="button" class="btn btn-primary btn-block" id="demoAll">Demo mode: všechny scenérie</button>
+    <p class="art-note">Projde všech 31 scenérií po 5 sekundách, asi dvě a půl minuty. Běží nahoře v okně hned, na displeji do 20 sekund.</p>
+    <div class="chips" id="demos" style="margin-top:14px"></div>
+    <p class="art-note">Jedna ukázka se objeví do 20 sekund a po 2 minutách zmizí. Vzkaz na displeji má přednost.</p>
+    <p class="error" id="calendarError" role="status"></p>
+    <p class="ok" id="calendarOk" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="histTitle">
+    <div class="history-head">
+      <h2 id="histTitle">Historie</h2>
+    </div>
+    <p class="error hist-error" id="histError" role="status"></p>
+    <ul class="history-list" id="historyList"></ul>
+    <p class="empty" id="historyEmpty">Zatím jsi nic neposlal.</p>
+  </section>
+</main>
+
+<script src="/scene.js"></script>
+<script src="/okno-window.js"></script>
+<script src="/okno-draw.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MAX_TEXT = 120;
+  var OFFLINE_MS = 10 * 60 * 1000;
+  var NET_ERROR = 'Server neodpovídá. Máš zapnutý Tailscale?';
+  var GENERIC_ERROR = 'Něco se pokazilo. Zkus to prosím znovu.';
+
+  function ApiError(message) {
+    this.name = 'ApiError';
+    this.message = message;
+  }
+  ApiError.prototype = Object.create(Error.prototype);
+
+  function $(id) { return document.getElementById(id); }
+
+  function safe(fn) {
+    try { return fn(); } catch (e) { return undefined; }
+  }
+
+  function api(path, options) {
+    return fetch(path, options).catch(function () {
+      throw new ApiError(NET_ERROR);
+    }).then(function (res) {
+      if (res.ok) return res;
+      return res.json().catch(function () { return null; }).then(function (data) {
+        var message = (data && typeof data.error === 'string' && data.error) ? data.error : GENERIC_ERROR;
+        throw new ApiError(message);
+      });
+    });
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function validDate(iso) {
+    if (!iso) return null;
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fmtWhen(date, now) {
+    var hm = pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+    if (!sameDay(date, now)) return date.getDate() + '. ' + (date.getMonth() + 1) + '. ' + hm;
+    return hm;
+  }
+
+  var liveCanvas = $('liveCanvas');
+  var previewCanvas = $('previewCanvas');
+  var drawCanvas = $('drawCanvas');
+  var textarea = $('msgText');
+  var charCount = $('charCount');
+  var msgError = $('msgError');
+  var sendTextBtn = $('sendText');
+  var drawError = $('drawError');
+  var sendDrawBtn = $('sendDraw');
+  var undoBtn = $('undoDraw');
+  var clearBtn = $('clearDraw');
+  var historyList = $('historyList');
+  var historyEmpty = $('historyEmpty');
+  var histError = $('histError');
+  var connError = $('connError');
+  var statusText = $('statusText');
+  var statusDot = $('statusDot');
+  var tablist = $('tablist');
+  var tabText = $('tabText');
+  var tabDraw = $('tabDraw');
+  var panelText = $('panelText');
+  var panelDraw = $('panelDraw');
+  var swatchButtons = Array.prototype.slice.call(document.querySelectorAll('.swatch'));
+  var sizeButtons = Array.prototype.slice.call(document.querySelectorAll('.size-btn'));
+
+  var state = {
+    messages: [],
+    deviceSeen: null,
+    drawingCache: new Map(),
+    drawingPending: new Set(),
+    thumbs: new Map(),
+    liveKey: '',
+    heart: false,
+    liveText: null,
+    demoStart: 0,
+    cleared: 0,
+    scene: null,
+    planSig: '',
+    troll: false,
+    timer: null,
+    historySig: '',
+    refreshing: false,
+    refreshAgain: false
+  };
+
+  /* Status line */
+  function renderStatus() {
+    var now = new Date();
+    var seen = validDate(state.deviceSeen);
+    var text, dot;
+    if (!seen) {
+      text = 'Displej se ještě neozval';
+      dot = 'never';
+    } else if (now.getTime() - seen.getTime() < OFFLINE_MS) {
+      text = 'Displej je online';
+      dot = 'online';
+    } else {
+      text = 'Displej se neozval od ' + fmtWhen(seen, now);
+      dot = 'offline';
+    }
+    if (statusText.textContent !== text) statusText.textContent = text;
+    statusDot.dataset.state = dot;
+  }
+
+  /* Live window */
+  // A drawing does not move, so it is drawn once and copied under the spider.
+  var still = document.createElement('canvas');
+  still.width = still.height = 240;
+
+  function drawLive() {
+    if (!window.OknoWindow) return;
+    safe(function () {
+      var now = new Date();
+      var S = window.SCENE, passed = now - state.demoStart;
+      var demo = S.demo[Math.floor(passed / S.demoSceneMs)];
+      if (demo) {
+        now.setHours(Math.floor(demo.minute / 60), demo.minute % 60);
+        window.OknoWindow.drawWindow(liveCanvas, { now: now, scene: demo, since: passed % S.demoSceneMs });
+        if (demo.troll) window.OknoWindow.drawSpider(liveCanvas, new Date());
+        return;
+      }
+      if (state.demoStart) {  // the end of the pass
+        state.demoStart = 0;
+        setTimeout(animate);
+      }
+      if (state.liveKey === 'window') window.OknoWindow.drawWindow(liveCanvas, { now: now, heart: state.heart, scene: state.scene });
+      else if (state.liveText) {
+        var m = state.liveText;
+        window.OknoWindow.drawText(liveCanvas, m.text || '', artIndex(m.art), m.background, { now: now, scene: state.scene });
+      } else liveCanvas.getContext('2d').drawImage(still, 0, 0);
+      if (state.troll) window.OknoWindow.drawSpider(liveCanvas, now);
+    });
+  }
+
+  function stopAnim() {
+    if (state.timer !== null) {
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+  }
+
+  function animate() {
+    drawLive();
+    if (document.hidden || (!state.demoStart && state.liveKey !== 'window' && !state.liveText && !state.troll)) stopAnim();
+    else if (state.timer === null) state.timer = setInterval(drawLive, 50);
+  }
+
+  function paintThumb(canvas, id) {
+    if (canvas.dataset.drawn) return;
+    var bytes = state.drawingCache.get(id);
+    if (!bytes || !window.OknoWindow) return;
+    if (safe(function () { window.OknoWindow.drawDrawing(canvas, bytes); return true; })) {
+      canvas.dataset.drawn = '1';
+    }
+  }
+
+  function paintThumbs() {
+    state.thumbs.forEach(function (canvas, id) {
+      paintThumb(canvas, id);
+    });
+  }
+
+  function requestDrawing(id) {
+    if (state.drawingCache.has(id) || state.drawingPending.has(id)) return;
+    state.drawingPending.add(id);
+    fetch('/api/drawing/' + encodeURIComponent(id), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('http');
+        return res.arrayBuffer();
+      })
+      .then(function (buf) {
+        state.drawingCache.set(id, new Uint8Array(buf));
+      })
+      .catch(function () {})
+      .then(function () {
+        state.drawingPending.delete(id);
+        if (state.drawingCache.has(id)) {
+          paintThumbs();
+          updateLive();
+        }
+      });
+  }
+
+  function updateLive() {
+    var now = new Date();
+    var current = window.OknoWindow.current(state.messages, now, state.cleared);
+    state.heart = current.heart;
+    var msg = current.message;
+    var bytes = msg && msg.kind === 'draw' ? state.drawingCache.get(msg.id) : null;
+    if (msg && msg.kind === 'draw' && !bytes) {
+      requestDrawing(msg.id);  // the window stays until the drawing comes
+      msg = null;
+    }
+    var key = msg ? String(msg.id) : 'window';
+    if (bytes && state.liveKey !== key) safe(function () { window.OknoWindow.drawDrawing(still, bytes); });
+    state.liveKey = key;
+    state.liveText = msg && !bytes ? msg : null;
+    animate();
+  }
+
+  var trollBox = $('troll');
+  trollBox.addEventListener('change', function () {
+    var on = trollBox.checked;
+    trollBox.disabled = state.trollSending = true;
+    api('/api/troll/' + (on ? 'on' : 'off'), { method: 'PUT', headers: { 'X-Displej': '1' } }).then(function () {
+      state.troll = on;
+      connError.textContent = '';
+    }).catch(function (err) {
+      trollBox.checked = !on;
+      connError.textContent = (err instanceof ApiError) ? err.message : GENERIC_ERROR;
+    }).then(function () {
+      trollBox.disabled = state.trollSending = false;
+      updateLive();
+    });
+  });
+
+  /* History */
+  function messageSig(messages) {
+    return JSON.stringify(messages.map(function (m) {
+      return [m.id, m.kind, m.text, m.created, m.shown];
+    }));
+  }
+
+  var thumbObserver = null;
+
+  function buildHistory(messages) {
+    if (thumbObserver) {
+      thumbObserver.disconnect();
+      thumbObserver = null;
+    }
+    state.thumbs.clear();
+    historyList.replaceChildren();
+    if (!messages.length) {
+      historyEmpty.hidden = false;
+      return;
+    }
+    historyEmpty.hidden = true;
+
+    var observer = null;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          requestDrawing(Number(entry.target.dataset.msgId));
+        });
+      }, { rootMargin: '200px' });
+      thumbObserver = observer;
+    }
+
+    var now = new Date();
+    messages.forEach(function (m) {
+      var li = document.createElement('li');
+      li.className = 'hist-item';
+
+      var thumb = null;
+      if (m.kind === 'draw') {
+        thumb = document.createElement('canvas');
+        thumb.width = 240;
+        thumb.height = 240;
+        thumb.className = 'thumb';
+        thumb.setAttribute('role', 'img');
+        thumb.setAttribute('aria-label', 'Kresba');
+        thumb.dataset.msgId = String(m.id);
+        state.thumbs.set(m.id, thumb);
+        li.appendChild(thumb);
+      }
+
+      var content = document.createElement('div');
+      content.className = 'hist-content';
+
+      if (m.kind !== 'draw') {
+        var text = document.createElement('p');
+        text.className = 'hist-text';
+        text.textContent = m.text || '';
+        content.appendChild(text);
+      }
+
+      var meta = document.createElement('div');
+      meta.className = 'hist-meta';
+
+      var created = validDate(m.created);
+      if (created) {
+        var time = document.createElement('span');
+        time.className = 'hist-time';
+        time.textContent = fmtWhen(created, now);
+        meta.appendChild(time);
+      }
+
+      var pill = document.createElement('span');
+      var shown = validDate(m.shown);
+      if (shown) {
+        pill.className = 'pill pill-shown';
+        pill.textContent = 'zobrazeno ' + fmtWhen(shown, now);
+      } else {
+        pill.className = 'pill pill-wait';
+        pill.textContent = 'čeká';
+      }
+      meta.appendChild(pill);
+
+      if (!m.shown) {
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-ghost btn-small';
+        del.textContent = 'Smazat';
+        del.addEventListener('click', function () {
+          deleteMessage(m.id, m.kind, del);
+        });
+        meta.appendChild(del);
+      }
+
+      content.appendChild(meta);
+      li.appendChild(content);
+      historyList.appendChild(li);
+
+      if (thumb) {
+        if (state.drawingCache.has(m.id)) {
+          paintThumb(thumb, m.id);
+        } else if (observer) {
+          observer.observe(thumb);
+        } else {
+          requestDrawing(m.id);
+        }
+      }
+    });
+  }
+
+  function deleteMessage(id, kind, button) {
+    var what = kind === 'draw' ? 'kresbu' : 'vzkaz';
+    if (!confirm('Smazat čekající ' + what + '?')) return;
+    button.disabled = true;
+    histError.textContent = '';
+    api('/api/messages/' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { 'X-Displej': '1' }
+    }).then(function () {
+      refresh();
+    }).catch(function (err) {
+      histError.textContent = (err instanceof ApiError) ? err.message : GENERIC_ERROR;
+      button.disabled = false;
+    });
+  }
+
+  /* Refresh */
+  function refresh() {
+    if (state.refreshing) {
+      state.refreshAgain = true;
+      return;
+    }
+    state.refreshing = true;
+    updateNightHint();
+    api('/api/messages', { cache: 'no-store' }).then(function (res) {
+      return res.json().catch(function () {
+        throw new ApiError(GENERIC_ERROR);
+      });
+    }).then(function (data) {
+      var safeData = (data && typeof data === 'object') ? data : {};
+      connError.textContent = '';
+      state.messages = Array.isArray(safeData.messages) ? safeData.messages : [];
+      state.deviceSeen = safeData.device_seen || null;
+      if (!state.trollSending) {
+        state.troll = trollBox.checked = safeData.troll === true;
+        trollBox.disabled = false;
+      }
+      state.scene = safeData.scene || null;
+      state.cleared = safeData.cleared || 0;
+      renderPlanner(safeData);
+      renderStatus();
+      var sig = messageSig(state.messages);
+      if (sig !== state.historySig) {
+        state.historySig = sig;
+        buildHistory(state.messages);
+      }
+      updateLive();
+    }).catch(function (err) {
+      connError.textContent = (err instanceof ApiError) ? err.message : GENERIC_ERROR;
+    }).then(function () {
+      state.refreshing = false;
+      if (state.refreshAgain) {
+        state.refreshAgain = false;
+        refresh();
+      }
+    });
+  }
+
+  /* Message tab */
+  var sendingText = false;
+  var textServerError = '';
+
+  function renderTextState() {
+    var value = textarea.value;
+    var count = Array.from(value).length;
+    var over = count > MAX_TEXT;
+    var empty = value.trim().length === 0;
+    charCount.textContent = count + '/' + MAX_TEXT;
+    charCount.classList.toggle('over', over);
+    msgError.textContent = over ? ('Vzkaz má nejvýš ' + MAX_TEXT + ' znaků.') : textServerError;
+    sendTextBtn.disabled = sendingText || empty || over;
+  }
+
+  var previewQueued = false;
+  function updatePreview() {
+    if (previewQueued) return;
+    previewQueued = true;
+    requestAnimationFrame(function () {
+      previewQueued = false;
+      if (window.OknoWindow) {
+        safe(function () { $('artNote').hidden = window.OknoWindow.drawText(previewCanvas, textarea.value, selectedArt, selectedBackground, { scene: state.scene }); });
+      }
+    });
+  }
+
+  var selectedArt = 0;
+  function artIndex(name) {
+    return Math.max(0, window.SCENE.art.findIndex(function (a) { return a.sprite === name; }));
+  }
+  function addChoice(parent, name, first, text, size, paint, choose) {
+    var label = document.createElement('label');
+    label.className = 'art';
+    var input = document.createElement('input');
+    input.type = 'radio';
+    input.name = name;
+    input.checked = first;
+    input.addEventListener('change', function () { choose(); updatePreview(); });
+    var canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    canvas.setAttribute('aria-hidden', 'true');
+    paint(canvas);
+    label.append(input, canvas, text);
+    parent.append(label);
+  }
+  function buildArts() {
+    window.SCENE.art.forEach(function (art, i) {
+      addChoice($('arts'), 'art', i === 0, art.label, 84,
+        function (canvas) { window.OknoWindow.drawArt(canvas, i); },
+        function () { selectedArt = i; });
+    });
+  }
+  var selectedBackground = window.SCENE.backgrounds[0].name;
+  function buildBackgrounds() {
+    window.SCENE.backgrounds.forEach(function (bg, i) {
+      addChoice($('backgrounds'), 'background', i === 0, bg.label, 240,
+        function (canvas) { window.OknoWindow.drawBackground(canvas, bg.name); },
+        function () { selectedBackground = bg.name; });
+    });
+  }
+
+  function sendText() {
+    if (sendingText) return;
+    var value = textarea.value;
+    var count = Array.from(value).length;
+    if (count === 0 || count > MAX_TEXT || value.trim().length === 0) return;
+    var plan = $('whenPlan').checked;
+    if (plan && !$('planStart').value) {
+      textServerError = 'Vyber, od kdy se má vzkaz ukázat.';
+      renderTextState();
+      return;
+    }
+    sendingText = true;
+    $('textOk').textContent = '';
+    textServerError = '';
+    renderTextState();
+    var sent = false;
+    var body = { text: value, art: window.SCENE.art[selectedArt].sprite, background: selectedBackground, minutes: chosenMinutes('Text') };
+    if (plan) {
+      body.start = $('planStart').value;
+      body.daily = $('planDaily').checked;
+    } else {
+      body.now = $('nowText').checked;
+    }
+    send(plan ? '/api/plans' : '/api/messages', 'POST', body).then(function () {
+      sent = true;
+      if (plan) $('textOk').textContent = 'Naplánováno: ' + planWhen(body.start, body.daily) + '. Najdeš ho v Kalendáři.';
+      untilTouched.Text = false;
+      if (textarea.value === value) {
+        textarea.value = '';
+        updatePreview();
+      }
+    }).catch(function (err) {
+      textServerError = (err instanceof ApiError) ? err.message : GENERIC_ERROR;
+    }).then(function () {
+      sendingText = false;
+      renderTextState();
+      if (sent) refresh();
+    });
+  }
+
+  function send(path, method, body) {
+    return api(path, {
+      method: method,
+      headers: { 'Content-Type': 'application/json', 'X-Displej': '1' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+  }
+
+  function planWhen(start, daily) {
+    var d = new Date(start);
+    return daily ? 'každý den v ' + d.getHours() + ':' + pad2(d.getMinutes()) : fmtWhen(d, new Date());
+  }
+
+  textarea.addEventListener('input', function () {
+    textServerError = '';
+    renderTextState();
+    updatePreview();
+  });
+  sendTextBtn.addEventListener('click', sendText);
+
+  /* Drawing tab */
+  var draw = null;
+  var selectedColor = 5;
+  var selectedSize = 8;
+  var sendingDraw = false;
+
+  function applyPalette() {
+    var palette = (window.SCENE && Array.isArray(window.SCENE.drawPalette)) ? window.SCENE.drawPalette : [];
+    swatchButtons.forEach(function (btn, i) {
+      var hex = palette[i] || '#14121f';
+      btn.style.setProperty('--sw', hex);
+      var n = parseInt(hex.slice(1), 16);
+      var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      var luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      btn.style.setProperty('--check', luma > 150 ? '#14121f' : '#ffffff');
+      btn.addEventListener('click', function () { selectColor(i); });
+    });
+  }
+
+  function selectColor(i) {
+    selectedColor = i;
+    swatchButtons.forEach(function (btn, idx) {
+      btn.setAttribute('aria-pressed', idx === i ? 'true' : 'false');
+    });
+    if (draw) safe(function () { draw.setColor(i); });
+  }
+
+  function selectSize(px) {
+    selectedSize = px;
+    sizeButtons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.size) === px ? 'true' : 'false');
+    });
+    if (draw) safe(function () { draw.setSize(px); });
+  }
+
+  function updateDrawState() {
+    var empty = draw ? !!safe(function () { return draw.isEmpty(); }) : true;
+    sendDrawBtn.disabled = sendingDraw || empty;
+  }
+
+  function ensureDraw() {
+    if (draw) return draw;
+    if (!window.OknoDraw) return null;
+    draw = safe(function () { return window.OknoDraw.create(drawCanvas); }) || null;
+    if (!draw) return null;
+    safe(function () { draw.setColor(selectedColor); });
+    safe(function () { draw.setSize(selectedSize); });
+    updateDrawState();
+    return draw;
+  }
+
+  function sendDrawing() {
+    if (sendingDraw) return;
+    ensureDraw();
+    if (!draw) return;
+    if (safe(function () { return draw.isEmpty(); })) return;
+    var bytes = safe(function () { return draw.bytes(); });
+    if (!bytes) return;
+    sendingDraw = true;
+    drawError.textContent = '';
+    updateDrawState();
+    var sent = false;
+    api('/api/drawing?minutes=' + chosenMinutes('Draw') + ($('nowDraw').checked ? '&now=1' : ''), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Displej': '1' },
+      body: bytes
+    }).then(function () {
+      sent = true;
+      untilTouched.Draw = false;
+      safe(function () { draw.clear(); });
+    }).catch(function (err) {
+      drawError.textContent = (err instanceof ApiError) ? err.message : GENERIC_ERROR;
+    }).then(function () {
+      sendingDraw = false;
+      updateDrawState();
+      if (sent) refresh();
+    });
+  }
+
+  sizeButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () { selectSize(Number(btn.dataset.size)); });
+  });
+  ['pointerdown', 'pointerup', 'pointercancel'].forEach(function (type) {
+    drawCanvas.addEventListener(type, function () {
+      if (type === 'pointerdown') {
+        drawError.textContent = '';
+        ensureDraw();
+      }
+      updateDrawState();
+    });
+  });
+  undoBtn.addEventListener('click', function () {
+    ensureDraw();
+    if (draw) safe(function () { draw.undo(); });
+    drawError.textContent = '';
+    updateDrawState();
+  });
+  clearBtn.addEventListener('click', function () {
+    ensureDraw();
+    if (draw) safe(function () { draw.clear(); });
+    drawError.textContent = '';
+    updateDrawState();
+  });
+  sendDrawBtn.addEventListener('click', sendDrawing);
+
+  /* Tabs */
+  var activeTab = 'text';
+  var TABS = [
+    { name: 'text', tab: tabText, panel: panelText },
+    { name: 'draw', tab: tabDraw, panel: panelDraw },
+    { name: 'calendar', tab: $('tabCalendar'), panel: $('panelCalendar') }
+  ];
+  function activateTab(name, focus) {
+    activeTab = name;
+    TABS.forEach(function (t) {
+      var on = t.name === name;
+      t.tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tab.tabIndex = on ? 0 : -1;
+      t.panel.hidden = !on;
+      if (on && focus) t.tab.focus();
+    });
+    if (name === 'draw') ensureDraw();
+  }
+  TABS.forEach(function (t) { t.tab.addEventListener('click', function () { activateTab(t.name); }); });
+  tablist.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    var at = TABS.findIndex(function (t) { return t.name === activeTab; });
+    activateTab(TABS[(at + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length].name, true);
+  });
+
+  /* Night hint */
+  // The chosen time of day is the next one after the message appears, like on an alarm clock.
+  var untilTouched = { Text: false, Draw: false };
+  function showStart(name) {
+    var start = new Date();
+    if (name === 'Text' && $('whenPlan').checked) {
+      var planned = new Date($('planStart').value);
+      return isNaN(planned) ? start : planned;
+    }
+    var h = start.getHours();
+    if (!$('now' + name).checked && (h >= 22 || h < 7)) {
+      if (h >= 22) start.setDate(start.getDate() + 1);
+      start.setHours(7, 0, 0, 0);
+    }
+    return start;
+  }
+  function untilEnd(name) {
+    var parts = $('until' + name).value.split(':').map(Number);
+    if (parts.length < 2) return null;
+    var start = showStart(name);
+    var end = new Date(start);
+    end.setHours(parts[0], parts[1], 0, 0);
+    if (end <= start) end.setDate(end.getDate() + 1);
+    var minutes = Math.min(1440, Math.max(1, Math.round((end - start) / 60000)));
+    return { end: end, minutes: minutes };
+  }
+  function chosenMinutes(name) {
+    var until = untilEnd(name);
+    return until ? until.minutes : 60;
+  }
+  function updateUntil() {
+    ['Text', 'Draw'].forEach(function (name) {
+      var input = $('until' + name);
+      if (!untilTouched[name]) {  // one hour until the user picks a time
+        var end = new Date(showStart(name).getTime() + 3600000);
+        input.value = pad2(end.getHours()) + ':' + pad2(end.getMinutes());
+      }
+      var until = untilEnd(name);
+      var text = 'Vyber čas. Jinak tam vzkaz bude hodinu.';
+      if (until) {
+        var now = new Date();
+        var tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        var e = until.end;
+        var day = sameDay(e, now) ? 'dnes' : sameDay(e, tomorrow) ? 'zítra' : e.getDate() + '. ' + (e.getMonth() + 1) + '.';
+        var h = Math.floor(until.minutes / 60), m = until.minutes % 60;
+        var length = [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ');
+        text = 'Na displeji bude do ' + e.getHours() + ':' + pad2(e.getMinutes()) + ' (' + day + '), tedy ' + length + '. Další vzkaz ho nahradí dřív.';
+      }
+      if ($('until' + name + 'Note').textContent !== text) $('until' + name + 'Note').textContent = text;
+    });
+  }
+  function updateNightHint() {
+    updateUntil();
+    var h = new Date().getHours();
+    var show = h >= 22 || h < 7;
+    var plan = $('whenPlan').checked;
+    $('planFields').hidden = !plan;
+    $('nowTextRow').hidden = plan;
+    $('nightHintText').hidden = !show || plan || $('nowText').checked;
+    $('nightHintDraw').hidden = !show || $('nowDraw').checked;
+    ['Text', 'Draw'].forEach(function (name) {
+      $('send' + name).textContent = show && !$('now' + name).checked ? 'Poslat na 7:00' : 'Poslat';
+    });
+    if (plan) $('sendText').textContent = 'Naplánovat';
+  }
+
+  /* Quick messages, calendar and planned messages */
+  // Runs a request from a button and shows how it ended.
+  function act(button, okId, errorId, request, done) {
+    button.disabled = true;
+    $(okId).textContent = $(errorId).textContent = '';
+    request.then(function () {
+      $(okId).textContent = done;
+      refresh();
+      return true;
+    }, function (err) {
+      $(errorId).textContent = (err instanceof ApiError) ? err.message : GENERIC_ERROR;
+    }).then(function () { button.disabled = false; });
+  }
+  function chip(parent, label, click) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary';
+    button.textContent = label;
+    button.addEventListener('click', function () { click(button); });
+    parent.append(button);
+    return button;
+  }
+  function row(list, title, detail, path) {
+    var li = document.createElement('li');
+    li.className = 'hist-item';
+    var content = document.createElement('div');
+    content.className = 'hist-content';
+    var text = document.createElement('p');
+    text.className = 'hist-text';
+    text.textContent = title;
+    var meta = document.createElement('div');
+    meta.className = 'hist-meta';
+    var when = document.createElement('span');
+    when.className = 'hist-time';
+    when.textContent = detail;
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn btn-ghost btn-small';
+    del.textContent = 'Smazat';
+    del.setAttribute('aria-label', 'Smazat ' + title);
+    del.addEventListener('click', function () {
+      if (confirm('Smazat „' + title + '“?')) act(del, 'calendarOk', 'calendarError', send(path, 'DELETE'), 'Smazáno.');
+    });
+    meta.append(when, del);
+    content.append(text, meta);
+    li.append(content);
+    list.append(li);
+  }
+  function eventDetail(e) {
+    if (e.next === null) return 'už bylo';
+    var d = e.next.split('-').map(Number);
+    var days = e.days === 0 ? 'dnes' : e.days === 1 ? 'zítra' : 'za ' + e.days + (e.days < 5 ? ' dny' : ' dní');
+    return d[2] + '. ' + d[1] + '. ' + d[0] + ' (' + days + ')' +
+      (e.repeat === 'month' ? ', každý měsíc' : e.repeat === 'year' ? ', každý rok' : '');
+  }
+  // Rebuilt only after a change, so a tap never hits a button that has just moved.
+  function renderPlanner(data) {
+    var sig = JSON.stringify([data.events, data.plans, data.quick]);
+    if (!data.quick || sig === state.planSig) return;
+    state.planSig = sig;
+    $('quick').replaceChildren();
+    data.quick.forEach(function (text) {
+      chip($('quick'), text, function (button) {
+        act(button, 'quickOk', 'quickError', send('/api/messages', 'POST',
+          { text: text, art: 'couple', background: 'hearts', minutes: 60, now: true }), 'Posláno: ' + text);
+      });
+    });
+    chip($('quick'), 'Upravit', function (button) {
+      $('quickEdit').hidden = !$('quickEdit').hidden;
+      button.setAttribute('aria-expanded', String(!$('quickEdit').hidden));
+      $('quickLines').value = data.quick.join('\n');
+    });
+    $('eventList').replaceChildren();
+    data.events.forEach(function (e) { row($('eventList'), e.title, eventDetail(e), '/api/events/' + e.id); });
+    $('eventEmpty').hidden = data.events.length > 0;
+    $('planList').replaceChildren();
+    data.plans.forEach(function (p) { row($('planList'), p.text, planWhen(p.next, p.daily), '/api/plans/' + p.id); });
+    $('planEmpty').hidden = data.plans.length > 0;
+  }
+  $('quickSave').addEventListener('click', function () {
+    var lines = $('quickLines').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+    act($('quickSave'), 'quickOk', 'quickError', send('/api/quick', 'PUT', lines).then(function () {
+      $('quickEdit').hidden = true;
+    }), 'Uloženo.');
+  });
+
+  var KIND_DEFAULTS = {
+    trip: ['none', 30, 'Vídeň', 'Dole v okně běží odpočet a kočka má kufr.'],
+    birthday: ['year', 14, 'narozeniny', 'Ten den jsou v okně konfety, dort a vy dva.'],
+    anniversary: ['month', 7, 'výročí', 'Datum dej první společný den, displej pak píše třeba „2 roky spolu“.'],
+    other: ['none', 7, 'koncert', 'Dole v okně běží odpočet.']
+  };
+  function kindChanged() {
+    var d = KIND_DEFAULTS[$('eventKind').value];
+    $('eventRepeat').value = d[0];
+    $('eventAhead').value = d[1];
+    $('eventTitle').placeholder = d[2];
+    $('eventNote').textContent = d[3];
+  }
+  $('eventKind').addEventListener('change', kindChanged);
+  $('eventForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    act($('eventAdd'), 'calendarOk', 'calendarError', send('/api/events', 'POST', {
+      title: $('eventTitle').value, date: $('eventDate').value, kind: $('eventKind').value,
+      repeat: $('eventRepeat').value, ahead: Number($('eventAhead').value)
+    }).then(function () { $('eventTitle').value = $('eventDate').value = ''; }), 'Přidáno.');
+  });
+  [['rain', 'Déšť'], ['snow', 'Sníh a mráz'], ['storm', 'Bouřka'], ['fog', 'Mlha'], ['clouds', 'Mraky'], ['clear', 'Jasno'],
+    ['trip', 'Odpočet'], ['birthday', 'Narozeniny'], ['anniversary', 'Výročí a tanec'], ['visit', 'Procházka s pusou'],
+    ['christmas', 'Vánoce'], ['fireworks', 'Silvestr'], ['valentine', 'Valentýn'], ['leaves', 'Podzim'], ['fireflies', 'Světlušky (večer)'],
+    ['rainbow', 'Duha (ve dne)'], ['star', 'Padající hvězda'], ['snowman', 'Sněhulák'], ['picnic', 'Piknik'], ['bird', 'Ptáček'], ['yarn', 'Klubíčko'],
+    ['tail', 'Honí si ocas'], ['lick', 'Myje se'], ['stretch', 'Protahuje se'], ['catch', 'Chytá vločky'], ['scare', 'Lekne se blesku'],
+    ['off', 'Vypnout ukázku']].forEach(function (demo) {
+    chip($('demos'), demo[1], function (button) {
+      state.demoStart = 0;
+      act(button, 'calendarOk', 'calendarError', send('/api/demo/' + demo[0], 'PUT'),
+        demo[0] === 'off' ? 'Ukázka vypnutá.' : 'Na displeji za chvilku: ' + demo[1] + '.');
+    });
+  });
+  $('demoAll').addEventListener('click', function () {
+    act($('demoAll'), 'calendarOk', 'calendarError', send('/api/demo/all', 'PUT').then(function () {
+      state.demoStart = Date.now();
+      animate();
+      liveCanvas.scrollIntoView({ block: 'center' });
+    }), 'Demo mode běží.');
+  });
+  $('clearAll').addEventListener('click', function () {
+    var waiting = state.messages.filter(function (m) { return !m.shown; }).length;
+    if (waiting && !confirm('Smažou se i čekající vzkazy (' + waiting + '). Pokračovat?')) return;
+    act($('clearAll'), 'clearOk', 'connError', send('/api/clear', 'POST').then(function () {
+      state.demoStart = 0;
+    }), 'Na displeji budou hodiny do půl minuty.');
+  });
+  function whenChanged() {
+    if (!$('planStart').value) {  // tomorrow before she gets up
+      var d = new Date();
+      d.setDate(d.getDate() + 1);
+      $('planStart').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T06:45';
+    }
+    updateNightHint();
+  }
+  $('whenNow').addEventListener('change', whenChanged);
+  $('whenPlan').addEventListener('change', whenChanged);
+  $('planStart').addEventListener('input', updateNightHint);
+  kindChanged();
+
+  /* Init */
+  buildArts();
+  buildBackgrounds();
+  ['Text', 'Draw'].forEach(function (name) {
+    $('until' + name).addEventListener('input', function () {
+      untilTouched[name] = true;
+      updateUntil();
+    });
+  });
+  $('nowText').addEventListener('change', updateNightHint);
+  $('nowDraw').addEventListener('change', updateNightHint);
+  applyPalette();
+  selectColor(selectedColor);
+  selectSize(8);
+  activateTab('text');
+  renderTextState();
+  updatePreview();
+  updateDrawState();
+  updateNightHint();
+  renderStatus();
+  updateLive();
+
+  refresh();
+  setInterval(function () {
+    if (!document.hidden) refresh();
+  }, 10000);
+  setInterval(updateNightHint, 60000);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopAnim();
+    } else {
+      updateNightHint();
+      updateLive();
+      refresh();
+    }
+  });
+})();
+</script>
+</body>
+</html>

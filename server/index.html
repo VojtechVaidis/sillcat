@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Správa displeje</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #595959;
+    --border: #767676;
+    --input-bg: #ffffff;
+    --btn-bg: #f2f2f2;
+    --btn-fg: #1a1a1a;
+    --btn-border: #767676;
+    --primary-bg: #1558b0;
+    --primary-fg: #ffffff;
+    --focus: #005fcc;
+    --ok: #1b6e2a;
+    --error: #b3261e;
+    --warn: #8a4b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212;
+      --fg: #f0f0f0;
+      --muted: #b8b8b8;
+      --border: #8a8a8a;
+      --input-bg: #1e1e1e;
+      --btn-bg: #2a2a2a;
+      --btn-fg: #f0f0f0;
+      --btn-border: #9a9a9a;
+      --primary-bg: #9ec5ff;
+      --primary-fg: #0a1f3d;
+      --focus: #7ab8ff;
+      --ok: #8fd19e;
+      --error: #ffb4ab;
+      --warn: #ffcf87;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    padding: 16px;
+    max-width: 46rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+  section:first-of-type h2 { border-top: 0; padding-top: 0; margin-top: 0; }
+  p { margin: 0.5rem 0; }
+  .muted { color: var(--muted); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; min-width: 0; }
+  @media (max-width: 380px) {
+    dl { grid-template-columns: 1fr; gap: 0; }
+    dd { margin-bottom: 0.5rem; }
+  }
+  .warn { color: var(--warn); font-weight: 600; }
+  form { display: grid; gap: 0.75rem; margin: 0.5rem 0; }
+  label { display: block; margin-bottom: 0.25rem; }
+  input[type="text"], input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  input[type="file"] { padding: 8px; }
+  button, input[type="submit"] {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 16px;
+    font: inherit;
+    color: var(--btn-fg);
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .primary {
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    border-color: var(--primary-bg);
+  }
+  a.button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    font: inherit;
+    color: var(--primary-fg);
+    background: var(--primary-bg);
+    border: 1px solid var(--primary-bg);
+    border-radius: 4px;
+    text-decoration: none;
+  }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  ul { list-style: none; padding: 0; margin: 0.5rem 0; }
+  .version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .version:first-child { border-top: 0; }
+  .version-info { flex: 1 1 12rem; min-width: 0; }
+  .version-name { font-weight: 600; display: block; }
+  .version-meta { color: var(--muted); font-size: 0.9rem; }
+  .tag {
+    display: inline-block;
+    margin-top: 0.125rem;
+    margin-right: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0 0.375rem;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+  }
+  .tag.deployed { color: var(--ok); }
+  .tag.warn { color: var(--warn); }
+  #status { min-height: 1.5rem; margin: 0.5rem 0; font-weight: 600; }
+  #status.ok { color: var(--ok); }
+  #status.error { color: var(--error); }
+  #status.info { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Správa displeje</h1>
+
+<p><a class="button" href="/okno">Otevřít Okénko</a></p>
+
+<section>
+  <h2>Displej</h2>
+  <dl>
+    <dt>Běžící verze</dt>
+    <dd id="running">—</dd>
+    <dt>Naposledy viděn</dt>
+    <dd id="seen">—</dd>
+    <dt>Stav</dt>
+    <dd><span id="device-state">Načítání…</span> <span id="stale" class="warn" hidden>Displej se neozývá</span></dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Nahrát firmware</h2>
+  <form id="upload-form">
+    <div>
+      <label for="file">Soubor (.bin)</label>
+      <input id="file" name="file" type="file" accept=".bin,application/octet-stream" required>
+    </div>
+    <div>
+      <label for="name">Název</label>
+      <input id="name" name="name" type="text" autocomplete="off" maxlength="60" required>
+    </div>
+    <div>
+      <button id="upload-btn" class="primary" type="submit">Nahrát firmware</button>
+    </div>
+  </form>
+</section>
+
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+<section>
+  <h2>Verze</h2>
+  <ul id="versions"></ul>
+</section>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = null;
+  var busy = new Set();
+  var uploading = false;
+  var refreshing = false;
+  var refreshPromise = null;
+  var refreshAgain = false;
+  var refreshError = false;
+  var lastVersionsKey = null;
+
+  var runningEl = document.getElementById("running");
+  var seenEl = document.getElementById("seen");
+  var deviceStateEl = document.getElementById("device-state");
+  var staleEl = document.getElementById("stale");
+  var statusEl = document.getElementById("status");
+  var versionsEl = document.getElementById("versions");
+  var form = document.getElementById("upload-form");
+  var fileInput = document.getElementById("file");
+  var nameInput = document.getElementById("name");
+  var uploadBtn = document.getElementById("upload-btn");
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text || "";
+    statusEl.className = kind || "";
+  }
+
+  function setActionStatus(text, kind) {
+    refreshError = false;
+    setStatus(text, kind);
+  }
+
+  function networkError() {
+    var err = new Error("Server je nedostupný. Zkontrolujte připojení.");
+    err.network = true;
+    return err;
+  }
+
+  function request(url, options) {
+    return fetch(url, options).catch(function () {
+      throw networkError();
+    }).then(function (res) {
+      return res.text().then(function (body) {
+        var data = null;
+        try { data = body ? JSON.parse(body) : null; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error((data && data.error) || "Chyba serveru (" + res.status + ").");
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }, function () {
+        throw networkError();
+      });
+    });
+  }
+
+  function relativeTime(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "neznámý čas";
+    var s = Math.floor((Date.now() - t) / 1000);
+    if (s < 5) return "právě teď";
+    if (s < 60) return s === 1 ? "před 1 sekundou" : "před " + s + " sekundami";
+    var m = Math.floor(s / 60);
+    if (m < 60) return m === 1 ? "před 1 minutou" : "před " + m + " minutami";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h === 1 ? "před 1 hodinou" : "před " + h + " hodinami";
+    var d = Math.floor(h / 24);
+    return d === 1 ? "před 1 dnem" : "před " + d + " dny";
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString("cs-CZ", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function formatExact(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString("cs-CZ", { dateStyle: "full", timeStyle: "medium" });
+  }
+
+  function formatSize(bytes) {
+    var kb = bytes / 1024;
+    return kb.toLocaleString("cs-CZ", { maximumFractionDigits: 1 }) + " kB";
+  }
+
+  function renderDevice() {
+    var device = state && state.device;
+    var deploy = state && state.deploy;
+    if (!device) {
+      runningEl.textContent = "—";
+      seenEl.textContent = "—";
+      seenEl.removeAttribute("title");
+      deviceStateEl.textContent = "Displej se ještě neozval";
+      staleEl.hidden = true;
+      return;
+    }
+    runningEl.textContent = (device.version !== null && device.version !== undefined && device.version !== "")
+      ? String(device.version) : "—";
+    seenEl.textContent = relativeTime(device.seen);
+    seenEl.setAttribute("title", formatExact(device.seen));
+    if (!deploy) {
+      deviceStateEl.textContent = "Nic není nasazeno";
+    } else if (device.deploy_id === deploy.id) {
+      deviceStateEl.textContent = "Aktuální";
+    } else {
+      deviceStateEl.textContent = "Čeká na aktualizaci";
+    }
+    var seenTime = Date.parse(device.seen);
+    staleEl.hidden = isNaN(seenTime) || Date.now() - seenTime <= 15 * 60 * 1000;
+  }
+
+  function renderVersions() {
+    var active = document.activeElement;
+    var focusVersion = active && active.dataset ? active.dataset.version : null;
+    var focusAction = active && active.dataset ? active.dataset.action : null;
+
+    versionsEl.textContent = "";
+    var versions = (state && state.versions) || [];
+    var deploy = state && state.deploy;
+    var deployedId = deploy ? deploy.version : null;
+    var deployedIndex = -1;
+    if (deploy) {
+      for (var j = 0; j < versions.length; j++) {
+        if (versions[j].id === deployedId) { deployedIndex = j; break; }
+      }
+    }
+
+    if (!versions.length) {
+      var empty = document.createElement("li");
+      empty.className = "muted";
+      empty.textContent = "Zatím žádné nahrané verze.";
+      versionsEl.appendChild(empty);
+      return;
+    }
+
+    var refocus = null;
+    versions.forEach(function (v, i) {
+      var li = document.createElement("li");
+      li.className = "version";
+
+      var info = document.createElement("div");
+      info.className = "version-info";
+
+      var name = document.createElement("span");
+      name.className = "version-name";
+      name.textContent = v.name;
+      info.appendChild(name);
+
+      var meta = document.createElement("span");
+      meta.className = "version-meta";
+      var time = document.createElement("time");
+      time.dateTime = v.uploaded;
+      time.title = formatExact(v.uploaded);
+      time.textContent = formatDate(v.uploaded);
+      meta.appendChild(time);
+      meta.appendChild(document.createTextNode(" · " + formatSize(v.size)));
+      info.appendChild(meta);
+
+      if (deploy && v.id === deployedId) {
+        var badge = document.createElement("span");
+        badge.className = "tag deployed";
+        badge.textContent = "Nasazeno";
+        info.appendChild(badge);
+      }
+      if (!v.has_base) {
+        var warn = document.createElement("span");
+        warn.className = "tag warn";
+        warn.textContent = "Bez našeho základu";
+        info.appendChild(warn);
+      }
+      li.appendChild(info);
+
+      if (!deploy || v.id !== deployedId) {
+        var isNewer = deployedIndex === -1 ? true : i < deployedIndex;
+        var label = isNewer ? "Nasadit" : "Vrátit";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label;
+        btn.dataset.version = String(v.id);
+        btn.dataset.action = isNewer ? "deploy" : "revert";
+        btn.disabled = busy.has(v.id);
+        btn.addEventListener("click", function () { deployVersion(v); });
+        li.appendChild(btn);
+        if (focusVersion === String(v.id) && focusAction === btn.dataset.action) {
+          refocus = btn;
+        }
+      }
+      versionsEl.appendChild(li);
+    });
+    if (refocus) refocus.focus();
+  }
+
+  function refresh() {
+    if (refreshing) {
+      refreshAgain = true;
+      return refreshPromise;
+    }
+    refreshing = true;
+    refreshPromise = request("/api/state").then(function (data) {
+      state = data;
+      if (refreshError) {
+        refreshError = false;
+        setStatus("", "");
+      }
+      renderDevice();
+      var key = JSON.stringify([data.versions, data.deploy ? [data.deploy.id, data.deploy.version] : null]);
+      if (key !== lastVersionsKey) {
+        lastVersionsKey = key;
+        renderVersions();
+      }
+    }, function (err) {
+      refreshError = true;
+      setStatus(err.message, "error");
+    }).then(function () {
+      refreshing = false;
+      refreshPromise = null;
+      if (refreshAgain) {
+        refreshAgain = false;
+        return refresh();
+      }
+    });
+    return refreshPromise;
+  }
+
+  function deployVersion(v) {
+    if (busy.has(v.id)) return;
+    busy.add(v.id);
+    renderVersions();
+    setActionStatus("", "");
+
+    function send(confirmFlag) {
+      return request("/api/deploy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Displej": "1" },
+        body: JSON.stringify({ version: v.id, confirm: confirmFlag })
+      });
+    }
+
+    send(false).catch(function (err) {
+      if (err.status === 409) {
+        if (!window.confirm("Tento soubor nemá náš základ. Displej se po nahrání přestane sám aktualizovat. Opravdu nasadit?")) {
+          setActionStatus("Nasazení zrušeno.", "info");
+          return { cancelled: true };
+        }
+        return send(true);
+      }
+      throw err;
+    }).then(function (result) {
+      if (result && result.cancelled) return;
+      setActionStatus("Nasazena verze „" + v.name + "“.", "ok");
+      return refresh();
+    }).catch(function (err) {
+      setActionStatus(err.message, "error");
+    }).then(function () {
+      busy.delete(v.id);
+      renderVersions();
+    });
+  }
+
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files && fileInput.files[0]) {
+      var name = fileInput.files[0].name.replace(/\.bin$/i, "");
+      nameInput.value = name.slice(0, 60);
+    }
+  });
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (uploading) return;
+    var file = fileInput.files && fileInput.files[0];
+    var name = nameInput.value.trim();
+    if (!file) {
+      setStatus("Vyberte soubor s firmwarem (.bin).", "error");
+      return;
+    }
+    if (!name) {
+      setStatus("Zadejte název firmwaru.", "error");
+      return;
+    }
+    uploading = true;
+    uploadBtn.disabled = true;
+    setActionStatus("Nahrávám…", "info");
+    request("/api/firmware?name=" + encodeURIComponent(name), {
+      method: "PUT",
+      headers: { "X-Displej": "1", "Content-Type": "application/octet-stream" },
+      body: file
+    }).then(function (version) {
+      setActionStatus("Firmware „" + ((version && version.name) || name) + "“ nahrán.", "ok");
+      form.reset();
+      return refresh();
+    }).catch(function (err) {
+      setActionStatus(err.message, "error");
+    }).then(function () {
+      uploading = false;
+      uploadBtn.disabled = false;
+    });
+  });
+
+  refresh();
+  setInterval(refresh, 10000);
+})();
+</script>
+</body>
+</html>
